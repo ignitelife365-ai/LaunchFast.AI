@@ -1,0 +1,86 @@
+{
+  "timestamp": "2026-03-22T02:31:46.835383",
+  "total_tests": 13,
+  "passed_tests": 13,
+  "success_rate": 1.0,
+  "test_details": [
+    {
+      "test": "Health Check",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-03-22T02:31:25.234762"
+    },
+    {
+      "test": "User Registration",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-03-22T02:31:25.583599"
+    },
+    {
+      "test": "Get User Profile",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-03-22T02:31:25.686385"
+    },
+    {
+      "test": "User Login",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-03-22T02:31:26.064267"
+    },
+    {
+      "test": "Generate Landing Page",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-03-22T02:31:32.174581"
+    },
+    {
+      "test": "Create Landing Page",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-03-22T02:31:32.298670"
+    },
+    {
+      "test": "Get Landing Pages",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-03-22T02:31:32.502005"
+    },
+    {
+      "test": "Free Plan Limitation Test",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-03-22T02:31:32.667815"
+    },
+    {
+      "test": "Delete Landing Page",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-03-22T02:31:32.766513"
+    },
+    {
+      "test": "Request Custom Agent",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-03-22T02:31:46.028521"
+    },
+    {
+      "test": "Get Marketplace Agents",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-03-22T02:31:46.140914"
+    },
+    {
+      "test": "Get My Agents",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-03-22T02:31:46.244427"
+    },
+    {
+      "test": "Create Checkout Session",
+      "success": true,
+      "details": "",
+      "timestamp": "2026-03-22T02:31:46.834525"
+    }
+  ]
+}

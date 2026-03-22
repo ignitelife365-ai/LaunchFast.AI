@@ -16,6 +16,8 @@ User requested an app that "instantly brings in revenue", which evolved into a s
 ### Implemented Features (100% Complete)
 - [x] User authentication (JWT-based registration/login)
 - [x] Multi-tier pricing structure (8 tiers from Personal to Enterprise Plus)
+- [x] **Monthly/Annual billing toggle** with 17% savings display
+- [x] **Individual-focused pricing section** (Personal & Creator tiers)
 - [x] AI Landing Page Generator
 - [x] Custom AI Agent Request system
 - [x] AI Agent Marketplace with preset agents
@@ -35,16 +37,20 @@ User requested an app that "instantly brings in revenue", which evolved into a s
 - Calendar booking (data saved, no external calendar integration)
 
 ## Pricing Tiers
-| Tier | Monthly | Annual | Agents | Pages |
-|------|---------|--------|--------|-------|
-| Personal | $9 | $90 | 1 | 1 |
-| Creator | $29 | $290 | 3 | 3 |
-| Starter | $49 | $490 | 1 | 3 |
-| Professional | $299 | $2,990 | 3 | 10 |
-| Business | $999 | $9,990 | 10 | Unlimited |
-| Growth | $2,499 | $24,990 | 25 | Unlimited |
-| Enterprise | $7,999 | $79,990 | Unlimited | Unlimited |
-| Enterprise Plus | Custom | Custom | Unlimited | Unlimited |
+| Tier | Monthly | Annual | Agents | Pages | Target |
+|------|---------|--------|--------|-------|--------|
+| Personal | $9 | $90 | 1 | 1 | Students, personal productivity |
+| Creator | $29 | $290 | 3 | 3 | Content creators, freelancers |
+| Starter | $49 | $490 | 1 | 3 | Small teams |
+| Professional | $299 | $2,990 | 3 | 10 | Growing businesses |
+| Business | $999 | $9,990 | 10 | Unlimited | Scaling companies |
+| Growth | $2,499 | $24,990 | 25 | Unlimited | Large organizations |
+| Enterprise | $7,999 | $79,990 | Unlimited | Unlimited | Global enterprises |
+| Enterprise Plus | Custom | Custom | Unlimited | Unlimited | Strategic partnerships |
+
+### Individual-Focused Features
+- **Personal Plan ($9/mo)**: Learning & Research Helper, Personal Productivity Tools, Community Access
+- **Creator Plan ($29/mo)**: Content Creation Suite, Social Media Assistant, Writing Tools, Custom Branding
 
 ## Tech Stack
 - **Frontend**: React, TailwindCSS, Shadcn/UI, Framer Motion
@@ -112,7 +118,6 @@ User requested an app that "instantly brings in revenue", which evolved into a s
 
 ### P1 (High Priority)
 - [ ] Implement real email notifications (awaiting user Gmail setup)
-- [ ] Add annual pricing toggle to pricing UI
 - [ ] Integrate external calendar for demo booking (Calendly/Google Calendar)
 
 ### P2 (Medium Priority)

@@ -27,28 +27,58 @@ export default function HomePage() {
 
   const pricing = [
     {
-      name: 'Free',
-      price: '$0',
+      name: 'Starter',
+      price: '$49',
       period: '/month',
-      features: ['1 Landing Page', 'LaunchFast Branding', 'Basic Analytics', 'Community Support'],
-      cta: 'Get Started',
-      popular: false
+      features: ['1 Custom AI Agent', '3 Landing Pages', 'Basic Analytics', 'Email Support'],
+      cta: 'Start Free Trial',
+      popular: false,
+      savings: null
     },
     {
-      name: 'Pro',
-      price: '$29',
+      name: 'Professional',
+      price: '$299',
       period: '/month',
-      features: ['Unlimited Pages', 'Custom Domain', 'Remove Branding', 'Priority Support', 'Advanced Analytics'],
-      cta: 'Upgrade to Pro',
-      popular: true
+      features: ['3 Custom AI Agents', '10 Landing Pages', 'Advanced Analytics', 'Priority Support', 'Custom Branding'],
+      cta: 'Start Free Trial',
+      popular: false,
+      savings: 'Save $15k vs consulting'
     },
     {
-      name: 'Custom Agents',
-      price: '$149+',
-      period: '/agent',
-      features: ['Tailored AI Agent', 'Industry Specific', 'Full Configuration', 'Implementation Guide', 'Hosting Available'],
-      cta: 'Request Agent',
-      popular: false
+      name: 'Business',
+      price: '$999',
+      period: '/month',
+      features: ['10 Custom AI Agents', 'Unlimited Pages', 'API Access', 'Team Collaboration', 'White-label'],
+      cta: 'Start Free Trial',
+      popular: true,
+      savings: 'Save $50k vs consulting'
+    },
+    {
+      name: 'Growth',
+      price: '$2,499',
+      period: '/month',
+      features: ['25 Custom AI Agents', 'Multi-Agent Orchestration', 'Dedicated Manager', '99.5% SLA', 'Advanced Security'],
+      cta: 'Start Free Trial',
+      popular: false,
+      savings: 'Save $250k vs consulting'
+    },
+    {
+      name: 'Enterprise',
+      price: '$7,999',
+      period: '/month',
+      features: ['Unlimited AI Agents', 'Full Platform API', 'Unlimited Seats', 'SOC2 Compliance', '99.9% SLA'],
+      cta: 'Contact Sales',
+      popular: false,
+      savings: 'Save $500k+ vs consulting'
+    },
+    {
+      name: 'Enterprise Plus',
+      price: 'Custom',
+      period: '',
+      features: ['Everything in Enterprise', 'Custom Pricing', 'Royalty Options', 'Revenue Share', 'Strategic Partnership'],
+      cta: 'Contact Sales',
+      popular: false,
+      savings: 'Flexible pricing models'
     }
   ];
 
@@ -77,7 +107,7 @@ export default function HomePage() {
                   </Link>
                   <Link to="/register">
                     <Button data-testid="signup-button" className="rounded-full px-6 bg-primary text-primary-foreground hover:bg-primary-hover shadow-lg shadow-primary/20 transition-all active:scale-95">
-                      Get Started
+                      Start Free Trial
                     </Button>
                   </Link>
                 </>
@@ -98,16 +128,16 @@ export default function HomePage() {
           >
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent/10 text-accent font-medium text-sm mb-8">
               <Star className="w-4 h-4" />
-              Launch Your Business in Minutes
+              Save 90%+ vs Traditional AI Consulting
             </div>
             <h1 className="text-5xl md:text-7xl font-heading font-bold tracking-tight leading-[1.1] text-primary mb-6">
-              Build & Deploy with
+              Enterprise AI Agents
               <span className="block bg-gradient-to-r from-accent to-accent-purple bg-clip-text text-transparent">
-                AI-Powered Tools
+                Without Enterprise Costs
               </span>
             </h1>
             <p className="text-lg md:text-xl leading-relaxed text-slate-600 mb-8 max-w-2xl mx-auto">
-              Create professional landing pages and deploy custom AI agents for your business. No coding required. Start generating revenue instantly.
+              Corporations pay $50k-$500k+ for custom AI agents. Get the same quality for a fraction of the cost with our productized platform. No surprise fees. No vendor lock-in.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link to={user ? "/dashboard" : "/register"}>

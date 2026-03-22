@@ -32,15 +32,122 @@ JWT_EXPIRATION = 7  # days
 EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY')
 STRIPE_API_KEY = os.environ.get('STRIPE_API_KEY')
 
-# Pricing packages
+# ENTERPRISE PRICING TIERS
+PRICING_TIERS = {
+    "starter": {
+        "name": "Starter",
+        "price": 49.0,
+        "period": "month",
+        "agents_limit": 1,
+        "pages_limit": 3,
+        "features": [
+            "1 Custom AI Agent",
+            "3 Landing Pages",
+            "Basic Analytics",
+            "Email Support",
+            "Community Access"
+        ]
+    },
+    "professional": {
+        "name": "Professional",
+        "price": 299.0,
+        "period": "month",
+        "agents_limit": 3,
+        "pages_limit": 10,
+        "features": [
+            "3 Custom AI Agents",
+            "10 Landing Pages",
+            "Advanced Analytics",
+            "Priority Email Support",
+            "Agent Performance Tracking",
+            "Custom Branding"
+        ]
+    },
+    "business": {
+        "name": "Business",
+        "price": 999.0,
+        "period": "month",
+        "agents_limit": 10,
+        "pages_limit": -1,  # unlimited
+        "features": [
+            "10 Custom AI Agents",
+            "Unlimited Landing Pages",
+            "API Access",
+            "Team Collaboration (5 seats)",
+            "Advanced Analytics & Reporting",
+            "Priority Support (24/7)",
+            "Custom Integrations",
+            "White-label Options"
+        ]
+    },
+    "growth": {
+        "name": "Growth",
+        "price": 2499.0,
+        "period": "month",
+        "agents_limit": 25,
+        "pages_limit": -1,
+        "features": [
+            "25 Custom AI Agents",
+            "Unlimited Landing Pages",
+            "Full API Access",
+            "Team Collaboration (15 seats)",
+            "Multi-Agent Orchestration",
+            "Custom Training Data",
+            "Dedicated Account Manager",
+            "White-label Platform",
+            "99.5% SLA",
+            "Advanced Security"
+        ]
+    },
+    "enterprise": {
+        "name": "Enterprise",
+        "price": 7999.0,
+        "period": "month",
+        "agents_limit": -1,  # unlimited
+        "pages_limit": -1,
+        "features": [
+            "Unlimited Custom AI Agents",
+            "Unlimited Landing Pages",
+            "Full Platform API Access",
+            "Unlimited Team Seats",
+            "Multi-Agent Orchestration",
+            "Enterprise Integrations (Salesforce, HubSpot, etc.)",
+            "Custom Training on Company Data",
+            "Dedicated Success Team",
+            "Complete White-label",
+            "99.9% SLA Guarantee",
+            "SOC2 & GDPR Compliance",
+            "On-premise Deployment Option"
+        ]
+    },
+    "enterprise_plus": {
+        "name": "Enterprise Plus",
+        "price": 0.0,  # Custom pricing
+        "period": "custom",
+        "agents_limit": -1,
+        "pages_limit": -1,
+        "features": [
+            "Everything in Enterprise",
+            "Custom Pricing & Royalty Options",
+            "Revenue Share Models Available",
+            "Performance-Based Pricing",
+            "Custom Development",
+            "Strategic Partnership",
+            "Co-Marketing Opportunities"
+        ]
+    }
+}
+
+# Payment packages for one-time purchases
 PACKAGES = {
-    "pro_monthly": {"amount": 29.0, "currency": "usd", "name": "Pro Monthly", "type": "subscription"},
+    "starter_monthly": {"amount": 49.0, "currency": "usd", "name": "Starter Plan", "type": "subscription", "tier": "starter"},
+    "professional_monthly": {"amount": 299.0, "currency": "usd", "name": "Professional Plan", "type": "subscription", "tier": "professional"},
+    "business_monthly": {"amount": 999.0, "currency": "usd", "name": "Business Plan", "type": "subscription", "tier": "business"},
+    "growth_monthly": {"amount": 2499.0, "currency": "usd", "name": "Growth Plan", "type": "subscription", "tier": "growth"},
+    "enterprise_monthly": {"amount": 7999.0, "currency": "usd", "name": "Enterprise Plan", "type": "subscription", "tier": "enterprise"},
     "custom_agent_basic": {"amount": 149.0, "currency": "usd", "name": "Custom AI Agent - Basic", "type": "one_time"},
     "custom_agent_advanced": {"amount": 299.0, "currency": "usd", "name": "Custom AI Agent - Advanced", "type": "one_time"},
     "custom_agent_enterprise": {"amount": 499.0, "currency": "usd", "name": "Custom AI Agent - Enterprise", "type": "one_time"},
-    "agent_hosting_basic": {"amount": 29.0, "currency": "usd", "name": "Agent Hosting - Basic", "type": "subscription"},
-    "agent_hosting_pro": {"amount": 49.0, "currency": "usd", "name": "Agent Hosting - Pro", "type": "subscription"},
-    "agent_hosting_enterprise": {"amount": 99.0, "currency": "usd", "name": "Agent Hosting - Enterprise", "type": "subscription"},
 }
 
 # Create the main app without a prefix
@@ -57,6 +164,8 @@ class UserRegister(BaseModel):
     email: EmailStr
     password: str
     name: Optional[str] = None
+    company_name: Optional[str] = None
+    company_size: Optional[str] = None
 
 class UserLogin(BaseModel):
     email: EmailStr
@@ -67,6 +176,7 @@ class UserResponse(BaseModel):
     id: str
     email: str
     name: Optional[str] = None
+    company_name: Optional[str] = None
     subscription_plan: str = "free"
     created_at: str
 
@@ -96,7 +206,7 @@ class AIAgentRequest(BaseModel):
     task: str
     requirements: str
     tone: str = "professional"
-    complexity: str = "basic"  # basic, advanced, enterprise
+    complexity: str = "basic"
 
 class AIAgentResponse(BaseModel):
     model_config = ConfigDict(extra="ignore")
@@ -113,6 +223,15 @@ class CheckoutRequest(BaseModel):
     package_id: str
     origin_url: str
     metadata: Optional[Dict[str, str]] = None
+
+class ContactSalesRequest(BaseModel):
+    name: str
+    email: EmailStr
+    company: str
+    company_size: str
+    phone: Optional[str] = None
+    message: str
+    interested_tier: str = "enterprise"
 
 # ============ AUTH UTILITIES ============
 
@@ -162,8 +281,12 @@ async def register(user_data: UserRegister):
         'id': user_id,
         'email': user_data.email,
         'name': user_data.name or user_data.email.split('@')[0],
+        'company_name': user_data.company_name,
+        'company_size': user_data.company_size,
         'password_hash': hash_password(user_data.password),
         'subscription_plan': 'free',
+        'agents_count': 0,
+        'pages_count': 0,
         'created_at': datetime.now(timezone.utc).isoformat()
     }
     
@@ -176,6 +299,7 @@ async def register(user_data: UserRegister):
             'id': user_id,
             'email': user_data.email,
             'name': user['name'],
+            'company_name': user_data.company_name,
             'subscription_plan': 'free'
         }
     }
@@ -193,6 +317,7 @@ async def login(credentials: UserLogin):
             'id': user['id'],
             'email': user['email'],
             'name': user['name'],
+            'company_name': user.get('company_name'),
             'subscription_plan': user.get('subscription_plan', 'free')
         }
     }
@@ -203,7 +328,40 @@ async def get_me(user: dict = Depends(get_current_user)):
         'id': user['id'],
         'email': user['email'],
         'name': user['name'],
-        'subscription_plan': user.get('subscription_plan', 'free')
+        'company_name': user.get('company_name'),
+        'subscription_plan': user.get('subscription_plan', 'free'),
+        'agents_count': user.get('agents_count', 0),
+        'pages_count': user.get('pages_count', 0)
+    }
+
+# ============ PRICING ENDPOINTS ============
+
+@api_router.get("/pricing/tiers")
+async def get_pricing_tiers():
+    return {"tiers": PRICING_TIERS}
+
+@api_router.post("/contact/sales")
+async def contact_sales(contact: ContactSalesRequest):
+    # Save contact request
+    contact_id = str(uuid.uuid4())
+    contact_doc = {
+        'id': contact_id,
+        'name': contact.name,
+        'email': contact.email,
+        'company': contact.company,
+        'company_size': contact.company_size,
+        'phone': contact.phone,
+        'message': contact.message,
+        'interested_tier': contact.interested_tier,
+        'status': 'new',
+        'created_at': datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.sales_contacts.insert_one(contact_doc)
+    
+    return {
+        'message': 'Thank you! Our team will contact you within 24 hours.',
+        'contact_id': contact_id
     }
 
 # ============ LANDING PAGE ENDPOINTS ============
@@ -258,10 +416,18 @@ async def generate_landing_page(data: LandingPageGenerate, user: dict = Depends(
 @api_router.post("/pages", response_model=LandingPageResponse)
 async def create_page(page_data: LandingPageCreate, user: dict = Depends(get_current_user)):
     # Check subscription limits
-    if user.get('subscription_plan') == 'free':
-        existing_count = await db.landing_pages.count_documents({'user_id': user['id']})
-        if existing_count >= 1:
-            raise HTTPException(status_code=403, detail="Free plan limited to 1 page. Upgrade to Pro for unlimited.")
+    user_plan = user.get('subscription_plan', 'free')
+    pages_count = user.get('pages_count', 0)
+    
+    if user_plan == 'free':
+        if pages_count >= 1:
+            raise HTTPException(status_code=403, detail="Free plan limited to 1 page. Upgrade to continue.")
+    elif user_plan == 'starter':
+        if pages_count >= PRICING_TIERS['starter']['pages_limit']:
+            raise HTTPException(status_code=403, detail="Starter plan limit reached. Upgrade for more pages.")
+    elif user_plan == 'professional':
+        if pages_count >= PRICING_TIERS['professional']['pages_limit']:
+            raise HTTPException(status_code=403, detail="Professional plan limit reached. Upgrade for unlimited pages.")
     
     page_id = str(uuid.uuid4())
     page = {
@@ -274,6 +440,13 @@ async def create_page(page_data: LandingPageCreate, user: dict = Depends(get_cur
     }
     
     await db.landing_pages.insert_one(page)
+    
+    # Update user pages count
+    await db.users.update_one(
+        {'id': user['id']},
+        {'$set': {'pages_count': pages_count + 1}}
+    )
+    
     return LandingPageResponse(**page)
 
 @api_router.get("/pages", response_model=List[LandingPageResponse])
@@ -286,12 +459,39 @@ async def delete_page(page_id: str, user: dict = Depends(get_current_user)):
     result = await db.landing_pages.delete_one({'id': page_id, 'user_id': user['id']})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Page not found")
+    
+    # Update user pages count
+    pages_count = user.get('pages_count', 0)
+    await db.users.update_one(
+        {'id': user['id']},
+        {'$set': {'pages_count': max(0, pages_count - 1)}}
+    )
+    
     return {'message': 'Page deleted'}
 
 # ============ AI AGENT ENDPOINTS ============
 
 @api_router.post("/agents/request")
 async def request_custom_agent(agent_data: AIAgentRequest, user: dict = Depends(get_current_user)):
+    # Check subscription limits
+    user_plan = user.get('subscription_plan', 'free')
+    agents_count = user.get('agents_count', 0)
+    
+    if user_plan == 'free':
+        raise HTTPException(status_code=403, detail="Free plan doesn't include custom agents. Upgrade to Starter or higher.")
+    elif user_plan == 'starter':
+        if agents_count >= PRICING_TIERS['starter']['agents_limit']:
+            raise HTTPException(status_code=403, detail="Starter plan limit reached. Upgrade for more agents.")
+    elif user_plan == 'professional':
+        if agents_count >= PRICING_TIERS['professional']['agents_limit']:
+            raise HTTPException(status_code=403, detail="Professional plan limit reached. Upgrade for more agents.")
+    elif user_plan == 'business':
+        if agents_count >= PRICING_TIERS['business']['agents_limit']:
+            raise HTTPException(status_code=403, detail="Business plan limit reached. Upgrade to Growth or Enterprise.")
+    elif user_plan == 'growth':
+        if agents_count >= PRICING_TIERS['growth']['agents_limit']:
+            raise HTTPException(status_code=403, detail="Growth plan limit reached. Upgrade to Enterprise for unlimited.")
+    
     try:
         chat = LlmChat(
             api_key=EMERGENT_LLM_KEY,
@@ -330,15 +530,7 @@ async def request_custom_agent(agent_data: AIAgentRequest, user: dict = Depends(
         
         config = json.loads(response_text.strip())
         
-        # Get price based on complexity
-        price_map = {
-            'basic': PACKAGES['custom_agent_basic']['amount'],
-            'advanced': PACKAGES['custom_agent_advanced']['amount'],
-            'enterprise': PACKAGES['custom_agent_enterprise']['amount']
-        }
-        price = price_map.get(agent_data.complexity, 149.0)
-        
-        # Save agent request
+        # Agents are now included in subscription
         agent_id = str(uuid.uuid4())
         agent = {
             'id': agent_id,
@@ -346,18 +538,25 @@ async def request_custom_agent(agent_data: AIAgentRequest, user: dict = Depends(
             'name': agent_data.name,
             'agent_type': config.get('agent_type', 'custom'),
             'config': config,
-            'price': price,
-            'status': 'pending_payment',
+            'price': 0.0,  # Included in subscription
+            'status': 'active',
+            'complexity': agent_data.complexity,
             'created_at': datetime.now(timezone.utc).isoformat()
         }
         
         await db.ai_agents.insert_one(agent)
         
+        # Update user agents count
+        await db.users.update_one(
+            {'id': user['id']},
+            {'$set': {'agents_count': agents_count + 1}}
+        )
+        
         return {
             'agent_id': agent_id,
             'config': config,
-            'price': price,
-            'complexity': agent_data.complexity
+            'status': 'active',
+            'message': 'Agent created successfully and included in your subscription'
         }
     except Exception as e:
         logging.error(f"Agent generation error: {str(e)}")
@@ -365,14 +564,14 @@ async def request_custom_agent(agent_data: AIAgentRequest, user: dict = Depends(
 
 @api_router.get("/agents/marketplace")
 async def get_marketplace_agents():
-    # Pre-built agents for marketplace
     agents = [
         {
             'id': 'preset_finance_bookkeeper',
             'name': 'Smart Bookkeeper',
             'type': 'finance',
             'description': 'Automated bookkeeping and expense tracking',
-            'price': 49.0,
+            'price': 0,
+            'included_in': 'Starter and above',
             'features': ['Expense categorization', 'Receipt processing', 'Monthly reports']
         },
         {
@@ -380,7 +579,8 @@ async def get_marketplace_agents():
             'name': 'Content Writer Pro',
             'type': 'creator',
             'description': 'AI content generation for blogs and social media',
-            'price': 99.0,
+            'price': 0,
+            'included_in': 'Professional and above',
             'features': ['Blog posts', 'Social media content', 'SEO optimization']
         },
         {
@@ -388,7 +588,8 @@ async def get_marketplace_agents():
             'name': 'Support Assistant',
             'type': 'customer_service',
             'description': '24/7 customer support automation',
-            'price': 149.0,
+            'price': 0,
+            'included_in': 'Business and above',
             'features': ['FAQ handling', 'Ticket routing', 'Email responses']
         },
         {
@@ -396,7 +597,8 @@ async def get_marketplace_agents():
             'name': 'Lead Qualifier',
             'type': 'sales',
             'description': 'Automated lead qualification and scoring',
-            'price': 199.0,
+            'price': 0,
+            'included_in': 'Growth and above',
             'features': ['Lead scoring', 'Automated follow-up', 'CRM integration']
         }
     ]
@@ -498,17 +700,11 @@ async def get_checkout_status(session_id: str, user: dict = Depends(get_current_
         
         # Update user subscription if it's a subscription package
         package_id = transaction.get('package_id', '')
-        if 'pro_monthly' in package_id:
+        if 'monthly' in package_id:
+            tier = PACKAGES[package_id].get('tier', 'free')
             await db.users.update_one(
                 {'id': user['id']},
-                {'$set': {'subscription_plan': 'pro'}}
-            )
-        elif 'agent' in package_id and transaction.get('metadata', {}).get('agent_id'):
-            # Activate the agent
-            agent_id = transaction['metadata']['agent_id']
-            await db.ai_agents.update_one(
-                {'id': agent_id},
-                {'$set': {'status': 'active'}}
+                {'$set': {'subscription_plan': tier}}
             )
     
     return {
@@ -547,7 +743,7 @@ async def stripe_webhook(request: Request, stripe_signature: str = Header(None))
 
 @api_router.get("/")
 async def root():
-    return {"message": "LaunchFast AI API"}
+    return {"message": "LaunchFast AI API - Enterprise Edition"}
 
 @api_router.get("/health")
 async def health():

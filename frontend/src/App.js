@@ -11,6 +11,7 @@ import EnterpriseContactPage from '@/pages/EnterpriseContactPage';
 import AdminDashboard from '@/pages/AdminDashboard';
 import CreatorsPage from '@/pages/CreatorsPage';
 import DeployPage from '@/pages/DeployPage';
+import CheckoutPage from '@/pages/CheckoutPage';
 import LoginPage from '@/pages/LoginPage';
 import RegisterPage from '@/pages/RegisterPage';
 import DashboardPage from '@/pages/DashboardPage';
@@ -38,6 +39,7 @@ function App() {
           <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/creators" element={<CreatorsPage />} />
           <Route path="/deploy" element={<DeployPage />} />
+          <Route path="/checkout" element={<CheckoutPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />

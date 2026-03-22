@@ -179,11 +179,20 @@ PRICING_TIERS = {
 
 # Payment packages for one-time purchases
 PACKAGES = {
+    "personal_monthly": {"amount": 9.0, "currency": "usd", "name": "Personal Plan", "type": "subscription", "tier": "personal"},
+    "personal_annual": {"amount": 90.0, "currency": "usd", "name": "Personal Plan (Annual)", "type": "subscription", "tier": "personal"},
+    "creator_monthly": {"amount": 29.0, "currency": "usd", "name": "Creator Plan", "type": "subscription", "tier": "creator"},
+    "creator_annual": {"amount": 290.0, "currency": "usd", "name": "Creator Plan (Annual)", "type": "subscription", "tier": "creator"},
     "starter_monthly": {"amount": 49.0, "currency": "usd", "name": "Starter Plan", "type": "subscription", "tier": "starter"},
+    "starter_annual": {"amount": 490.0, "currency": "usd", "name": "Starter Plan (Annual)", "type": "subscription", "tier": "starter"},
     "professional_monthly": {"amount": 299.0, "currency": "usd", "name": "Professional Plan", "type": "subscription", "tier": "professional"},
+    "professional_annual": {"amount": 2990.0, "currency": "usd", "name": "Professional Plan (Annual)", "type": "subscription", "tier": "professional"},
     "business_monthly": {"amount": 999.0, "currency": "usd", "name": "Business Plan", "type": "subscription", "tier": "business"},
+    "business_annual": {"amount": 9990.0, "currency": "usd", "name": "Business Plan (Annual)", "type": "subscription", "tier": "business"},
     "growth_monthly": {"amount": 2499.0, "currency": "usd", "name": "Growth Plan", "type": "subscription", "tier": "growth"},
+    "growth_annual": {"amount": 24990.0, "currency": "usd", "name": "Growth Plan (Annual)", "type": "subscription", "tier": "growth"},
     "enterprise_monthly": {"amount": 7999.0, "currency": "usd", "name": "Enterprise Plan", "type": "subscription", "tier": "enterprise"},
+    "enterprise_annual": {"amount": 79990.0, "currency": "usd", "name": "Enterprise Plan (Annual)", "type": "subscription", "tier": "enterprise"},
     "custom_agent_basic": {"amount": 149.0, "currency": "usd", "name": "Custom AI Agent - Basic", "type": "one_time"},
     "custom_agent_advanced": {"amount": 299.0, "currency": "usd", "name": "Custom AI Agent - Advanced", "type": "one_time"},
     "custom_agent_enterprise": {"amount": 499.0, "currency": "usd", "name": "Custom AI Agent - Enterprise", "type": "one_time"},
@@ -1392,6 +1401,143 @@ async def get_admin_analytics():
         'total_contacts': total_contacts,
         'total_payments': total_payments,
         'contact_statuses': contact_statuses
+    }
+
+# ============ ANALYTICS & TRACKING ENDPOINTS ============
+
+@api_router.post("/analytics/event")
+async def track_event(event_data: dict):
+    """Track user events for analytics"""
+    event = {
+        'id': str(uuid.uuid4()),
+        'event_type': event_data.get('event_type'),
+        'page': event_data.get('page'),
+        'action': event_data.get('action'),
+        'metadata': event_data.get('metadata', {}),
+        'user_agent': event_data.get('user_agent'),
+        'referrer': event_data.get('referrer'),
+        'utm_source': event_data.get('utm_source'),
+        'utm_medium': event_data.get('utm_medium'),
+        'utm_campaign': event_data.get('utm_campaign'),
+        'created_at': datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.analytics_events.insert_one(event)
+    
+    return {'status': 'tracked'}
+
+@api_router.get("/analytics/summary")
+async def get_analytics_summary():
+    """Get analytics summary for dashboard"""
+    today = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+    week_ago = today - timedelta(days=7)
+    month_ago = today - timedelta(days=30)
+    
+    # Page views today
+    views_today = await db.analytics_events.count_documents({
+        'event_type': 'page_view',
+        'created_at': {'$gte': today.isoformat()}
+    })
+    
+    # Page views this week
+    views_week = await db.analytics_events.count_documents({
+        'event_type': 'page_view',
+        'created_at': {'$gte': week_ago.isoformat()}
+    })
+    
+    # Signups today
+    signups_today = await db.users.count_documents({
+        'created_at': {'$gte': today.isoformat()}
+    })
+    
+    # Signups this week
+    signups_week = await db.users.count_documents({
+        'created_at': {'$gte': week_ago.isoformat()}
+    })
+    
+    # Checkout attempts
+    checkout_attempts = await db.payment_transactions.count_documents({
+        'created_at': {'$gte': week_ago.isoformat()}
+    })
+    
+    # Successful payments
+    successful_payments = await db.payment_transactions.count_documents({
+        'payment_status': 'paid',
+        'created_at': {'$gte': week_ago.isoformat()}
+    })
+    
+    # Top referrers
+    pipeline = [
+        {'$match': {'referrer': {'$ne': None, '$ne': ''}}},
+        {'$group': {'_id': '$referrer', 'count': {'$sum': 1}}},
+        {'$sort': {'count': -1}},
+        {'$limit': 10}
+    ]
+    top_referrers = []
+    async for doc in db.analytics_events.aggregate(pipeline):
+        top_referrers.append({'referrer': doc['_id'], 'count': doc['count']})
+    
+    # UTM sources
+    utm_pipeline = [
+        {'$match': {'utm_source': {'$ne': None, '$ne': ''}}},
+        {'$group': {'_id': '$utm_source', 'count': {'$sum': 1}}},
+        {'$sort': {'count': -1}},
+        {'$limit': 10}
+    ]
+    utm_sources = []
+    async for doc in db.analytics_events.aggregate(utm_pipeline):
+        utm_sources.append({'source': doc['_id'], 'count': doc['count']})
+    
+    return {
+        'views_today': views_today,
+        'views_week': views_week,
+        'signups_today': signups_today,
+        'signups_week': signups_week,
+        'checkout_attempts': checkout_attempts,
+        'successful_payments': successful_payments,
+        'conversion_rate': round((successful_payments / max(checkout_attempts, 1)) * 100, 2),
+        'top_referrers': top_referrers,
+        'utm_sources': utm_sources
+    }
+
+@api_router.get("/analytics/conversion-funnel")
+async def get_conversion_funnel():
+    """Get conversion funnel data"""
+    week_ago = datetime.now(timezone.utc) - timedelta(days=7)
+    
+    # Funnel stages
+    page_views = await db.analytics_events.count_documents({
+        'event_type': 'page_view',
+        'created_at': {'$gte': week_ago.isoformat()}
+    })
+    
+    pricing_views = await db.analytics_events.count_documents({
+        'event_type': 'page_view',
+        'page': {'$in': ['/checkout', '/#pricing']},
+        'created_at': {'$gte': week_ago.isoformat()}
+    })
+    
+    signups = await db.users.count_documents({
+        'created_at': {'$gte': week_ago.isoformat()}
+    })
+    
+    checkouts = await db.payment_transactions.count_documents({
+        'created_at': {'$gte': week_ago.isoformat()}
+    })
+    
+    conversions = await db.payment_transactions.count_documents({
+        'payment_status': 'paid',
+        'created_at': {'$gte': week_ago.isoformat()}
+    })
+    
+    return {
+        'funnel': [
+            {'stage': 'Page Views', 'count': page_views},
+            {'stage': 'Pricing Views', 'count': pricing_views},
+            {'stage': 'Signups', 'count': signups},
+            {'stage': 'Checkout Started', 'count': checkouts},
+            {'stage': 'Converted', 'count': conversions}
+        ]
     }
 
 # ============ BASIC ENDPOINTS ============

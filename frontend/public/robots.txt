@@ -1,0 +1,29 @@
+# robots.txt for LaunchFast AI
+User-agent: *
+Allow: /
+
+# Sitemap
+Sitemap: https://launchfast.ai/sitemap.xml
+
+# Disallow admin and private routes
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /builder
+Disallow: /marketplace
+Disallow: /agent-request
+Disallow: /payment-success
+Disallow: /payment-cancel
+Disallow: /sales-dashboard
+
+# Allow crawlers to index important pages
+Allow: /
+Allow: /creators
+Allow: /checkout
+Allow: /deploy
+Allow: /simulator
+Allow: /roi-calculator
+Allow: /case-studies
+Allow: /partners
+Allow: /enterprise-contact
+Allow: /login
+Allow: /register

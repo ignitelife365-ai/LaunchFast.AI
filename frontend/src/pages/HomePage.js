@@ -140,16 +140,25 @@ export default function HomePage() {
               Corporations pay $50k-$500k+ for custom AI agents. Get the same quality for a fraction of the cost with our productized platform. No surprise fees. No vendor lock-in.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link to={user ? "/dashboard" : "/register"}>
-                <Button data-testid="hero-cta-button" size="lg" className="rounded-full px-8 py-6 text-lg bg-gradient-to-r from-accent to-accent-purple text-white hover:opacity-90 shadow-lg shadow-accent/25 transition-all active:scale-95 font-bold">
-                  Start Building Free
+              <Link to="/simulator">
+                <Button data-testid="hero-simulator-button" size="lg" className="rounded-full px-8 py-6 text-lg bg-gradient-to-r from-accent to-accent-purple text-white hover:opacity-90 shadow-lg shadow-accent/25 transition-all active:scale-95 font-bold">
+                  Try Interactive Demo
                   <ArrowRight className="ml-2 w-5 h-5" />
                 </Button>
               </Link>
-              <Link to="/marketplace">
-                <Button data-testid="browse-agents-button" size="lg" variant="outline" className="rounded-full px-8 py-6 text-lg border-slate-200 hover:bg-slate-50 transition-all active:scale-95 font-medium">
-                  Browse AI Agents
+              <Link to="/roi-calculator">
+                <Button data-testid="roi-calc-button" size="lg" variant="outline" className="rounded-full px-8 py-6 text-lg border-slate-200 hover:bg-slate-50 transition-all active:scale-95 font-medium">
+                  Calculate Your ROI
                 </Button>
+              </Link>
+            </div>
+            
+            <div className="mt-6 flex items-center justify-center gap-6 text-sm text-slate-600">
+              <Link to="/case-studies" className="hover:text-accent transition-colors">
+                View Success Stories →
+              </Link>
+              <Link to="/partners" className="hover:text-accent transition-colors">
+                Partner Program →
               </Link>
             </div>
           </motion.div>

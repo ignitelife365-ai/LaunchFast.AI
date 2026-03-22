@@ -739,6 +739,56 @@ async def stripe_webhook(request: Request, stripe_signature: str = Header(None))
         logging.error(f"Webhook error: {str(e)}")
         raise HTTPException(status_code=400, detail="Webhook processing failed")
 
+@api_router.post("/partners/apply")
+async def apply_partner(partner_data: dict):
+    """Partner program application"""
+    partner_id = str(uuid.uuid4())
+    application = {
+        'id': partner_id,
+        'company_name': partner_data.get('company_name'),
+        'contact_name': partner_data.get('contact_name'),
+        'email': partner_data.get('email'),
+        'phone': partner_data.get('phone'),
+        'partner_type': partner_data.get('partner_type'),
+        'company_size': partner_data.get('company_size'),
+        'current_clients': partner_data.get('current_clients'),
+        'website': partner_data.get('website'),
+        'message': partner_data.get('message'),
+        'status': 'pending',
+        'created_at': datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.partner_applications.insert_one(application)
+    
+    return {
+        'message': 'Application submitted successfully',
+        'application_id': partner_id
+    }
+
+@api_router.post("/simulator/test")
+async def simulator_test(request: dict, user: dict = Depends(get_current_user)):
+    """Test AI agent in simulator"""
+    try:
+        system_prompt = request.get('system_prompt', '')
+        user_message = request.get('user_message', '')
+        
+        chat = LlmChat(
+            api_key=EMERGENT_LLM_KEY,
+            session_id=f"simulator_{uuid.uuid4()}",
+            system_message=system_prompt
+        ).with_model("openai", "gpt-5.2")
+        
+        message = UserMessage(text=user_message)
+        response = await chat.send_message(message)
+        
+        return {
+            'response': response,
+            'tokens_used': len(response.split()) * 1.3  # Approximate token count
+        }
+    except Exception as e:
+        logging.error(f"Simulator test error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Simulator test failed")
+
 # ============ BASIC ENDPOINTS ============
 
 @api_router.get("/")

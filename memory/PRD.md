@@ -1,0 +1,127 @@
+# LaunchFast AI - Product Requirements Document
+
+## Product Vision
+LaunchFast AI is an enterprise-grade B2B platform positioned as "Salesforce for AI Agents". It enables businesses to build, customize, and deploy AI agents at a fraction of traditional consulting costs.
+
+## Original Problem Statement
+User requested an app that "instantly brings in revenue", which evolved into a sophisticated B2B AI agent platform.
+
+## Target Users
+1. **Individuals/Creators** - Personal AI assistants for productivity
+2. **Small Businesses** - Affordable AI automation solutions  
+3. **Enterprises** - Full-scale AI agent deployment with compliance
+
+## Core Features
+
+### Implemented Features (100% Complete)
+- [x] User authentication (JWT-based registration/login)
+- [x] Multi-tier pricing structure (8 tiers from Personal to Enterprise Plus)
+- [x] AI Landing Page Generator
+- [x] Custom AI Agent Request system
+- [x] AI Agent Marketplace with preset agents
+- [x] Interactive AI Agent Simulator/Sandbox
+- [x] ROI Calculator
+- [x] Case Studies page
+- [x] Partner Program page
+- [x] Enterprise Contact Form with lead capture
+- [x] Sales Dashboard for lead management
+- [x] Admin/QA Dashboard with password protection
+- [x] Virtual Concierge chat widget
+- [x] Stripe payment integration
+- [x] Calendar availability for demo booking
+
+### Mocked/Simulated Features
+- Email notifications (logged but not sent - awaiting user Gmail setup)
+- Calendar booking (data saved, no external calendar integration)
+
+## Pricing Tiers
+| Tier | Monthly | Annual | Agents | Pages |
+|------|---------|--------|--------|-------|
+| Personal | $9 | $90 | 1 | 1 |
+| Creator | $29 | $290 | 3 | 3 |
+| Starter | $49 | $490 | 1 | 3 |
+| Professional | $299 | $2,990 | 3 | 10 |
+| Business | $999 | $9,990 | 10 | Unlimited |
+| Growth | $2,499 | $24,990 | 25 | Unlimited |
+| Enterprise | $7,999 | $79,990 | Unlimited | Unlimited |
+| Enterprise Plus | Custom | Custom | Unlimited | Unlimited |
+
+## Tech Stack
+- **Frontend**: React, TailwindCSS, Shadcn/UI, Framer Motion
+- **Backend**: FastAPI, Motor (async MongoDB)
+- **Database**: MongoDB
+- **AI**: OpenAI GPT-5.2 via Emergent Integrations
+- **Payments**: Stripe
+
+## API Endpoints
+### Public
+- GET /api/health
+- GET /api/pricing/tiers
+- POST /api/auth/register
+- POST /api/auth/login
+- POST /api/enterprise/contact
+- POST /api/contact/sales
+- GET /api/agents/marketplace
+- POST /api/partners/apply
+- GET /api/calendar/availability
+- POST /api/calendar/book
+
+### Protected (requires auth)
+- GET /api/auth/me
+- POST /api/generate/landing-page
+- GET/POST/DELETE /api/pages
+- POST /api/agents/request
+- GET /api/agents/my-agents
+- POST /api/checkout/session
+- GET /api/checkout/status/{session_id}
+- POST /api/concierge/chat
+- POST /api/simulator/test
+
+### Admin
+- GET /api/admin/enterprise-contacts
+- GET /api/admin/agent-configs
+- GET /api/admin/users
+- GET /api/admin/issues
+- PUT /api/admin/contacts/{id}/qa
+- PUT /api/admin/agents/{id}
+- POST /api/admin/issues
+- GET /api/admin/analytics
+
+## Database Collections
+- users
+- landing_pages
+- ai_agents
+- enterprise_contacts
+- sales_contacts
+- payment_transactions
+- demo_bookings
+- partner_applications
+- qa_issues
+
+## Credentials
+- Admin Dashboard Password: `launchfast2024`
+
+## Testing Status
+- Backend: 100% (19/19 tests passed)
+- Frontend: 100% (all pages functional)
+- Last tested: December 2025
+
+---
+
+## Backlog / Future Tasks
+
+### P1 (High Priority)
+- [ ] Implement real email notifications (awaiting user Gmail setup)
+- [ ] Add annual pricing toggle to pricing UI
+- [ ] Integrate external calendar for demo booking (Calendly/Google Calendar)
+
+### P2 (Medium Priority)
+- [ ] Partner Program dashboard
+- [ ] Custom domain connection for landing pages
+- [ ] AI-generated video testimonials for case studies
+- [ ] Deploy AI agents from simulator to production
+
+### P3 (Low Priority)
+- [ ] Refactor server.py into smaller modules (routes/auth.py, routes/admin.py, etc.)
+- [ ] Add more preset AI agent templates
+- [ ] Implement usage analytics dashboard for users

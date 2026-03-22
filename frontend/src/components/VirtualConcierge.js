@@ -111,7 +111,7 @@ export default function VirtualConcierge() {
     return (
       <Button
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-6 right-6 h-14 w-14 rounded-full bg-gradient-to-r from-accent to-accent-purple text-white shadow-floating hover:shadow-2xl transition-all duration-300 hover:scale-110 z-50"
+        className="fixed bottom-6 right-24 h-14 w-14 rounded-full bg-gradient-to-r from-accent to-accent-purple text-white shadow-floating hover:shadow-2xl transition-all duration-300 hover:scale-110 z-[100]"
         data-testid="concierge-button"
       >
         <MessageSquare className="w-6 h-6" />
@@ -120,7 +120,7 @@ export default function VirtualConcierge() {
   }
 
   return (
-    <Card className="fixed bottom-6 right-6 w-96 h-[600px] shadow-floating z-50 flex flex-col" data-testid="concierge-chat">
+    <Card className="fixed bottom-6 right-6 w-96 h-[600px] shadow-floating z-[100] flex flex-col" data-testid="concierge-chat">
       <div className="p-4 border-b border-slate-100 bg-gradient-to-r from-accent to-accent-purple text-white rounded-t-lg">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">

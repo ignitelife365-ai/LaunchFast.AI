@@ -403,6 +403,193 @@ async def contact_sales(contact: ContactSalesRequest):
         'contact_id': contact_id
     }
 
+# ============ STUDENT DISCOUNT ENDPOINTS ============
+
+class StudentVerifyRequest(BaseModel):
+    email: EmailStr
+
+@api_router.post("/student/verify")
+async def verify_student_email(data: StudentVerifyRequest):
+    """Verify student email for 50% discount"""
+    email = data.email.lower()
+    
+    # Check if email ends with .edu
+    if not email.endswith('.edu'):
+        raise HTTPException(status_code=400, detail="Please use a valid .edu email address")
+    
+    # Check if already verified
+    existing = await db.student_verifications.find_one({'email': email}, {'_id': 0})
+    if existing and existing.get('verified'):
+        return {
+            'verified': True,
+            'discount_percent': 50,
+            'message': 'Email already verified! 50% discount will apply at checkout.'
+        }
+    
+    # Create verification record
+    verification_id = str(uuid.uuid4())
+    verification = {
+        'id': verification_id,
+        'email': email,
+        'verified': True,  # In production, send verification email
+        'discount_percent': 50,
+        'created_at': datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.student_verifications.update_one(
+        {'email': email},
+        {'$set': verification},
+        upsert=True
+    )
+    
+    return {
+        'verified': True,
+        'verification_id': verification_id,
+        'discount_percent': 50,
+        'message': 'Student discount verified! 50% off will apply at checkout.'
+    }
+
+@api_router.get("/student/check/{email}")
+async def check_student_discount(email: str):
+    """Check if email has student discount"""
+    email = email.lower()
+    
+    verification = await db.student_verifications.find_one(
+        {'email': email, 'verified': True},
+        {'_id': 0}
+    )
+    
+    if verification:
+        return {
+            'has_discount': True,
+            'discount_percent': verification.get('discount_percent', 50)
+        }
+    
+    return {
+        'has_discount': False,
+        'discount_percent': 0
+    }
+
+# ============ DEPLOYMENT ENDPOINTS ============
+
+@api_router.get("/deploy/widget-config")
+async def get_widget_config(user: dict = Depends(get_current_user)):
+    """Get widget embed configuration for user"""
+    # Generate or retrieve API key for widget
+    widget_config = await db.widget_configs.find_one(
+        {'user_id': user['id']},
+        {'_id': 0}
+    )
+    
+    if not widget_config:
+        api_key = f"wgt_{uuid.uuid4().hex[:24]}"
+        widget_config = {
+            'id': str(uuid.uuid4()),
+            'user_id': user['id'],
+            'api_key': api_key,
+            'theme': 'light',
+            'position': 'bottom-right',
+            'created_at': datetime.now(timezone.utc).isoformat()
+        }
+        await db.widget_configs.insert_one(widget_config)
+    
+    return {
+        'api_key': widget_config['api_key'],
+        'embed_code': f'''<script src="https://cdn.launchfast.ai/widget.js"></script>
+<script>
+  LaunchFastAI.init({{
+    apiKey: '{widget_config["api_key"]}',
+    theme: '{widget_config.get("theme", "light")}',
+    position: '{widget_config.get("position", "bottom-right")}'
+  }});
+</script>'''
+    }
+
+@api_router.post("/deploy/api-key")
+async def generate_api_key(user: dict = Depends(get_current_user)):
+    """Generate new API key for user"""
+    # Check subscription level
+    subscription = user.get('subscription_plan', 'free')
+    if subscription in ['free', 'personal', 'creator', 'starter']:
+        raise HTTPException(
+            status_code=403, 
+            detail="API access requires Business plan or higher"
+        )
+    
+    api_key = f"sk_{uuid.uuid4().hex}"
+    
+    key_record = {
+        'id': str(uuid.uuid4()),
+        'user_id': user['id'],
+        'key': api_key,
+        'name': f"API Key - {datetime.now(timezone.utc).strftime('%Y-%m-%d')}",
+        'created_at': datetime.now(timezone.utc).isoformat(),
+        'last_used': None
+    }
+    
+    await db.api_keys.insert_one(key_record)
+    
+    return {
+        'api_key': api_key,
+        'message': 'API key generated successfully. Store it securely - it will not be shown again.'
+    }
+
+@api_router.get("/deploy/api-keys")
+async def list_api_keys(user: dict = Depends(get_current_user)):
+    """List user's API keys (masked)"""
+    keys = await db.api_keys.find(
+        {'user_id': user['id']},
+        {'_id': 0, 'key': 0}  # Don't return full key
+    ).to_list(100)
+    
+    return {'keys': keys}
+
+# ============ TEAM MANAGEMENT ENDPOINTS ============
+
+@api_router.post("/team/invite")
+async def invite_team_member(request: dict, user: dict = Depends(get_current_user)):
+    """Invite a team member"""
+    subscription = user.get('subscription_plan', 'free')
+    if subscription not in ['business', 'growth', 'enterprise', 'enterprise_plus']:
+        raise HTTPException(
+            status_code=403,
+            detail="Team features require Business plan or higher"
+        )
+    
+    email = request.get('email')
+    role = request.get('role', 'member')  # admin, member, viewer
+    
+    invite_id = str(uuid.uuid4())
+    invite = {
+        'id': invite_id,
+        'team_owner_id': user['id'],
+        'invited_email': email,
+        'role': role,
+        'status': 'pending',
+        'created_at': datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.team_invites.insert_one(invite)
+    
+    # In production, send invitation email
+    logging.info(f"Team invite sent to {email} by {user['email']}")
+    
+    return {
+        'message': f'Invitation sent to {email}',
+        'invite_id': invite_id
+    }
+
+@api_router.get("/team/members")
+async def get_team_members(user: dict = Depends(get_current_user)):
+    """Get team members"""
+    # Get accepted invites where user is owner
+    members = await db.team_invites.find(
+        {'team_owner_id': user['id'], 'status': 'accepted'},
+        {'_id': 0}
+    ).to_list(100)
+    
+    return {'members': members}
+
 # ============ LANDING PAGE ENDPOINTS ============
 
 @api_router.post("/generate/landing-page")

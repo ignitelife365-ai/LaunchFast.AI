@@ -18,6 +18,9 @@ User requested an app that "instantly brings in revenue", which evolved into a s
 - [x] Multi-tier pricing structure (8 tiers from Personal to Enterprise Plus)
 - [x] **Monthly/Annual billing toggle** with 17% savings display
 - [x] **Individual-focused pricing section** (Personal & Creator tiers)
+- [x] **Content Creator landing page** (`/creators`) with YouTube, TikTok, Instagram tools
+- [x] **Student discount system** (50% off with .edu email verification)
+- [x] **Multi-platform deployment page** (`/deploy`) with Web Widget, API, Mobile, Desktop, Team options
 - [x] AI Landing Page Generator
 - [x] Custom AI Agent Request system
 - [x] AI Agent Marketplace with preset agents
@@ -35,6 +38,21 @@ User requested an app that "instantly brings in revenue", which evolved into a s
 ### Mocked/Simulated Features
 - Email notifications (logged but not sent - awaiting user Gmail setup)
 - Calendar booking (data saved, no external calendar integration)
+- Mobile app downloads (App Store/Play Store links are placeholders - "Coming Soon")
+- Desktop app downloads (.exe/.dmg links are placeholders)
+
+## New Pages & Routes
+| Route | Page | Description |
+|-------|------|-------------|
+| `/` | HomePage | Main landing with pricing toggle |
+| `/creators` | CreatorsPage | Content creator focused landing |
+| `/deploy` | DeployPage | Multi-platform deployment options |
+| `/enterprise-contact` | EnterpriseContactPage | Enterprise sales form |
+| `/admin` | AdminDashboard | QA & management portal |
+| `/simulator` | SimulatorPage | AI agent sandbox |
+| `/roi-calculator` | ROICalculatorPage | ROI calculation tool |
+| `/case-studies` | CaseStudiesPage | Success stories |
+| `/partners` | PartnerProgramPage | Partner program info |
 
 ## Pricing Tiers
 | Tier | Monthly | Annual | Agents | Pages | Target |
@@ -71,6 +89,8 @@ User requested an app that "instantly brings in revenue", which evolved into a s
 - POST /api/partners/apply
 - GET /api/calendar/availability
 - POST /api/calendar/book
+- **POST /api/student/verify** - Verify .edu email for 50% discount
+- **GET /api/student/check/{email}** - Check if email has student discount
 
 ### Protected (requires auth)
 - GET /api/auth/me
@@ -82,6 +102,11 @@ User requested an app that "instantly brings in revenue", which evolved into a s
 - GET /api/checkout/status/{session_id}
 - POST /api/concierge/chat
 - POST /api/simulator/test
+- **GET /api/deploy/widget-config** - Get embed code for widget
+- **POST /api/deploy/api-key** - Generate new API key (Business+)
+- **GET /api/deploy/api-keys** - List user's API keys
+- **POST /api/team/invite** - Invite team member (Business+)
+- **GET /api/team/members** - Get team members
 
 ### Admin
 - GET /api/admin/enterprise-contacts

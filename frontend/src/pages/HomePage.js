@@ -232,6 +232,17 @@ export default function HomePage() {
             <Link to="/" className="text-2xl font-heading font-bold text-primary">
               LaunchFast AI
             </Link>
+            <div className="hidden md:flex items-center gap-6">
+              <Link to="/creators" className="text-sm font-medium text-slate-600 hover:text-primary transition-colors">
+                For Creators
+              </Link>
+              <Link to="/deploy" className="text-sm font-medium text-slate-600 hover:text-primary transition-colors">
+                Deploy
+              </Link>
+              <Link to="/#pricing" className="text-sm font-medium text-slate-600 hover:text-primary transition-colors">
+                Pricing
+              </Link>
+            </div>
             <div className="flex items-center gap-4">
               {user ? (
                 <Link to="/dashboard">

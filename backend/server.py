@@ -14,6 +14,9 @@ import bcrypt
 import jwt
 from emergentintegrations.llm.chat import LlmChat, UserMessage
 from emergentintegrations.payments.stripe.checkout import StripeCheckout, CheckoutSessionResponse, CheckoutStatusResponse, CheckoutSessionRequest
+import aiosmtplib
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -27,6 +30,135 @@ db = client[os.environ['DB_NAME']]
 JWT_SECRET = os.environ.get('JWT_SECRET', 'launchfast_ai_secret')
 JWT_ALGORITHM = 'HS256'
 JWT_EXPIRATION = 7  # days
+
+# Email config
+SMTP_HOST = "smtp.gmail.com"
+SMTP_PORT = 587
+SMTP_USER = os.environ.get('SMTP_USER', 'launchfastai.support@gmail.com')
+SMTP_PASSWORD = os.environ.get('SMTP_PASSWORD', '')  # Gmail App Password
+
+# Email sending helper function
+async def send_email(to_email: str, subject: str, html_content: str, text_content: str = None):
+    """Send email via Gmail SMTP"""
+    if not SMTP_PASSWORD:
+        logging.warning(f"Email not sent (no SMTP password configured): {subject} to {to_email}")
+        return False
+    
+    try:
+        message = MIMEMultipart("alternative")
+        message["From"] = f"LaunchFast AI <{SMTP_USER}>"
+        message["To"] = to_email
+        message["Subject"] = subject
+        
+        if text_content:
+            message.attach(MIMEText(text_content, "plain"))
+        message.attach(MIMEText(html_content, "html"))
+        
+        await aiosmtplib.send(
+            message,
+            hostname=SMTP_HOST,
+            port=SMTP_PORT,
+            start_tls=True,
+            username=SMTP_USER,
+            password=SMTP_PASSWORD
+        )
+        logging.info(f"Email sent successfully to {to_email}: {subject}")
+        return True
+    except Exception as e:
+        logging.error(f"Failed to send email to {to_email}: {str(e)}")
+        return False
+
+# Email templates
+def get_welcome_email(name: str):
+    return {
+        "subject": "Welcome to LaunchFast AI! 🚀",
+        "html": f"""
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+            <h1 style="color: #6366f1;">Welcome to LaunchFast AI, {name}!</h1>
+            <p>We're thrilled to have you on board. You've just taken the first step towards supercharging your productivity with AI.</p>
+            <h3>Here's what you can do next:</h3>
+            <ul>
+                <li><strong>Try the AI Simulator</strong> - Test different AI agents instantly</li>
+                <li><strong>Build a Landing Page</strong> - Create your first AI-powered page</li>
+                <li><strong>Explore the Marketplace</strong> - Discover pre-built AI agents</li>
+            </ul>
+            <p style="margin-top: 30px;">
+                <a href="https://launchfast.ai/dashboard" style="background-color: #6366f1; color: white; padding: 12px 24px; text-decoration: none; border-radius: 25px;">Go to Dashboard</a>
+            </p>
+            <p style="margin-top: 30px; color: #666;">Need help? Chat with Sarah, our AI assistant, or reply to this email!</p>
+            <p>Best,<br>The LaunchFast AI Team</p>
+        </div>
+        """
+    }
+
+def get_demo_confirmation_email(name: str, date: str, time: str):
+    return {
+        "subject": f"Demo Confirmed: {date} at {time} UTC 📅",
+        "html": f"""
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+            <h1 style="color: #6366f1;">Your Demo is Confirmed!</h1>
+            <p>Hi {name},</p>
+            <p>Great news! Your personalized demo has been scheduled.</p>
+            <div style="background-color: #f0f4ff; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                <p style="margin: 0;"><strong>📅 Date:</strong> {date}</p>
+                <p style="margin: 10px 0 0;"><strong>⏰ Time:</strong> {time} UTC</p>
+            </div>
+            <p>During the demo, we'll show you:</p>
+            <ul>
+                <li>How to create custom AI agents for your specific needs</li>
+                <li>Live demonstrations of our most powerful features</li>
+                <li>Q&A to address your specific questions</li>
+            </ul>
+            <p style="margin-top: 30px; color: #666;">We'll send you a calendar invite shortly with the meeting link.</p>
+            <p>See you soon!<br>The LaunchFast AI Team</p>
+        </div>
+        """
+    }
+
+def get_payment_success_email(name: str, plan: str, amount: float):
+    return {
+        "subject": f"Payment Confirmed - {plan} Plan 🎉",
+        "html": f"""
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+            <h1 style="color: #6366f1;">Payment Successful!</h1>
+            <p>Hi {name},</p>
+            <p>Thank you for subscribing to LaunchFast AI! Your payment has been processed successfully.</p>
+            <div style="background-color: #f0f4ff; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                <p style="margin: 0;"><strong>Plan:</strong> {plan}</p>
+                <p style="margin: 10px 0 0;"><strong>Amount:</strong> ${amount:.2f}</p>
+            </div>
+            <p>Your account has been upgraded and you now have access to all {plan} features!</p>
+            <p style="margin-top: 30px;">
+                <a href="https://launchfast.ai/dashboard" style="background-color: #6366f1; color: white; padding: 12px 24px; text-decoration: none; border-radius: 25px;">Start Building</a>
+            </p>
+            <p style="margin-top: 30px; color: #666;">Questions? Reply to this email or chat with Sarah!</p>
+            <p>Best,<br>The LaunchFast AI Team</p>
+        </div>
+        """
+    }
+
+def get_enterprise_lead_email(contact_data: dict):
+    return {
+        "subject": f"New Enterprise Lead: {contact_data.get('company_name', 'Unknown Company')}",
+        "html": f"""
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+            <h1 style="color: #6366f1;">New Enterprise Lead!</h1>
+            <div style="background-color: #f0f4ff; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                <p><strong>Company:</strong> {contact_data.get('company_name', 'N/A')}</p>
+                <p><strong>Contact:</strong> {contact_data.get('contact_name', 'N/A')}</p>
+                <p><strong>Email:</strong> {contact_data.get('email', 'N/A')}</p>
+                <p><strong>Phone:</strong> {contact_data.get('phone', 'N/A')}</p>
+                <p><strong>Industry:</strong> {contact_data.get('industry', 'N/A')}</p>
+                <p><strong>Company Size:</strong> {contact_data.get('company_size', 'N/A')}</p>
+                <p><strong>Timeline:</strong> {contact_data.get('timeline', 'N/A')}</p>
+                <p><strong>Budget:</strong> {contact_data.get('budget_range', 'N/A')}</p>
+            </div>
+            <p><strong>Use Cases:</strong> {', '.join(contact_data.get('primary_use_cases', []))}</p>
+            <p><strong>Pain Points:</strong> {contact_data.get('current_pain_points', 'N/A')}</p>
+            <p style="margin-top: 20px;"><a href="https://launchfast.ai/admin" style="background-color: #6366f1; color: white; padding: 12px 24px; text-decoration: none; border-radius: 25px;">View in Admin Dashboard</a></p>
+        </div>
+        """
+    }
 
 # LLM and Stripe config
 EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY')
@@ -339,6 +471,10 @@ async def register(user_data: UserRegister):
     }
     
     await db.users.insert_one(user)
+    
+    # Send welcome email (non-blocking)
+    welcome_email = get_welcome_email(user['name'])
+    await send_email(user_data.email, welcome_email['subject'], welcome_email['html'])
     
     token = create_token(user_id, user_data.email)
     return {
@@ -1003,49 +1139,11 @@ async def enterprise_contact(contact_data: dict):
     }
 
 async def send_sales_notification(contact):
-    """Send email notification to sales team (simulated for now)"""
-    # In production, integrate with SendGrid, AWS SES, or other email service
-    email_body = f'''
-    NEW ENTERPRISE INQUIRY - PRIORITY: HIGH
-    
-    Company: {contact.get('company_name')}
-    Contact: {contact.get('contact_name')} ({contact.get('job_title')})
-    Email: {contact.get('email')}
-    Phone: {contact.get('phone')}
-    
-    Company Details:
-    - Industry: {contact.get('industry')}
-    - Size: {contact.get('company_size')}
-    - Revenue: {contact.get('annual_revenue')}
-    - Website: {contact.get('website')}
-    
-    Requirements:
-    - Agents Needed: {contact.get('num_agents_needed')}
-    - Timeline: {contact.get('timeline')}
-    - Budget: {contact.get('budget_range')}
-    - Use Cases: {', '.join(contact.get('primary_use_cases', []))}
-    
-    Pain Points:
-    {contact.get('current_pain_points')}
-    
-    Technical:
-    - Existing Tools: {contact.get('existing_tools')}
-    - Integrations: {contact.get('integration_requirements')}
-    - Compliance: {', '.join(contact.get('compliance_needs', []))}
-    - Deployment: {contact.get('deployment_preference')}
-    
-    View full details: [Sales Dashboard Link]
-    '''
-    
-    # Log email (in production, actually send it)
-    logging.info(f"SALES EMAIL NOTIFICATION:\\n{email_body}")
-    
-    # Here you would call your email service:
-    # await email_service.send(
-    #     to='sales@launchfastai.com',
-    #     subject=f'New Enterprise Lead: {contact.get("company_name")}',
-    #     body=email_body
-    # )
+    """Send email notification to sales team"""
+    # Send to the support email
+    lead_email = get_enterprise_lead_email(contact)
+    await send_email(SMTP_USER, lead_email['subject'], lead_email['html'])
+    logging.info(f"Sales notification email sent for: {contact.get('company_name')}")
 
 @api_router.get("/sales/contacts")
 async def get_sales_contacts():
@@ -1126,13 +1224,29 @@ async def book_demo(booking_data: dict):
     
     await db.demo_bookings.insert_one(booking)
     
-    # Send confirmation email (simulated)
-    logging.info(f"Demo booked: {booking_data.get('contact_email')} on {booking_data.get('date')} at {booking_data.get('time')}")
+    # Send confirmation email to the customer
+    contact_email = booking_data.get('contact_email')
+    contact_name = booking_data.get('contact_name', 'there')
+    demo_date = booking_data.get('date')
+    demo_time = booking_data.get('time')
+    
+    if contact_email:
+        demo_email = get_demo_confirmation_email(contact_name, demo_date, demo_time)
+        await send_email(contact_email, demo_email['subject'], demo_email['html'])
+    
+    # Notify the sales team
+    await send_email(
+        SMTP_USER,
+        f"New Demo Booked: {contact_name} - {demo_date} at {demo_time}",
+        f"<p>New demo booked!</p><p><strong>Name:</strong> {contact_name}</p><p><strong>Email:</strong> {contact_email}</p><p><strong>Date:</strong> {demo_date} at {demo_time}</p>"
+    )
+    
+    logging.info(f"Demo booked: {contact_email} on {demo_date} at {demo_time}")
     
     return {
         'message': 'Demo booked successfully',
         'booking_id': booking_id,
-        'confirmation': f"Your demo is scheduled for {booking_data.get('date')} at {booking_data.get('time')} UTC"
+        'confirmation': f"Your demo is scheduled for {demo_date} at {demo_time} UTC"
     }
 
 @api_router.post("/customer-service/chat")

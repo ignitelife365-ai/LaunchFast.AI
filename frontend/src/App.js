@@ -1,11 +1,12 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { Toaster } from '@/components/ui/sonner';
+import VirtualConcierge from '@/components/VirtualConcierge';
 import HomePage from '@/pages/HomePage';
 import SimulatorPage from '@/pages/SimulatorPage';
 import ROICalculatorPage from '@/pages/ROICalculatorPage';
 import CaseStudiesPage from '@/pages/CaseStudiesPage';
 import PartnerProgramPage from '@/pages/PartnerProgramPage';
-import EnterpriseContactPage from '@/pages/EnterpriseContactPage';
+import SalesDashboardPage from '@/pages/SalesDashboardPage';
 import LoginPage from '@/pages/LoginPage';
 import RegisterPage from '@/pages/RegisterPage';
 import DashboardPage from '@/pages/DashboardPage';
@@ -28,7 +29,7 @@ function App() {
           <Route path="/roi-calculator" element={<ROICalculatorPage />} />
           <Route path="/case-studies" element={<CaseStudiesPage />} />
           <Route path="/partners" element={<PartnerProgramPage />} />
-          <Route path="/enterprise-contact" element={<EnterpriseContactPage />} />
+          <Route path="/sales-dashboard" element={<SalesDashboardPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
@@ -38,6 +39,7 @@ function App() {
           <Route path="/payment-success" element={<ProtectedRoute><PaymentSuccessPage /></ProtectedRoute>} />
           <Route path="/payment-cancel" element={<ProtectedRoute><PaymentCancelPage /></ProtectedRoute>} />
         </Routes>
+        <VirtualConcierge />
         <Toaster position="top-right" />
       </BrowserRouter>
     </AuthProvider>

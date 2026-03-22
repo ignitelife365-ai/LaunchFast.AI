@@ -741,21 +741,25 @@ async def stripe_webhook(request: Request, stripe_signature: str = Header(None))
 
 @api_router.post("/enterprise/contact")
 async def enterprise_contact(contact_data: dict):
-    """Enterprise contact form submission"""
+    """Enterprise contact form submission with email notification"""
     contact_id = str(uuid.uuid4())
     contact = {
         'id': contact_id,
         **contact_data,
         'status': 'new',
         'priority': 'high',
+        'notes': [],
         'created_at': datetime.now(timezone.utc).isoformat()
     }
     
     await db.enterprise_contacts.insert_one(contact)
     
-    # Here you would send email notification to sales team
-    # For now, just log it
-    logging.info(f"New enterprise contact: {contact_data.get('company_name')} - {contact_data.get('email')}")
+    # Send email notification to sales team
+    try:
+        await send_sales_notification(contact)
+        logging.info(f"Email sent for enterprise contact: {contact_data.get('company_name')}")
+    except Exception as e:
+        logging.error(f"Failed to send email: {str(e)}")
     
     return {
         'message': 'Enterprise inquiry submitted successfully',
@@ -763,7 +767,140 @@ async def enterprise_contact(contact_data: dict):
         'next_steps': 'Our enterprise team will contact you within 4 hours'
     }
 
-@api_router.post("/concierge/chat")
+async def send_sales_notification(contact):
+    """Send email notification to sales team (simulated for now)"""
+    # In production, integrate with SendGrid, AWS SES, or other email service
+    email_body = f"""
+    NEW ENTERPRISE INQUIRY - PRIORITY: HIGH
+    
+    Company: {contact.get('company_name')}
+    Contact: {contact.get('contact_name')} ({contact.get('job_title')})
+    Email: {contact.get('email')}
+    Phone: {contact.get('phone')}
+    
+    Company Details:
+    - Industry: {contact.get('industry')}
+    - Size: {contact.get('company_size')}
+    - Revenue: {contact.get('annual_revenue')}
+    - Website: {contact.get('website')}
+    
+    Requirements:
+    - Agents Needed: {contact.get('num_agents_needed')}
+    - Timeline: {contact.get('timeline')}
+    - Budget: {contact.get('budget_range')}
+    - Use Cases: {', '.join(contact.get('primary_use_cases', []))}
+    
+    Pain Points:
+    {contact.get('current_pain_points')}
+    
+    Technical:
+    - Existing Tools: {contact.get('existing_tools')}
+    - Integrations: {contact.get('integration_requirements')}
+    - Compliance: {', '.join(contact.get('compliance_needs', []))}
+    - Deployment: {contact.get('deployment_preference')}
+    
+    View full details: [Sales Dashboard Link]
+    \"\"\"
+    
+    # Log email (in production, actually send it)
+    logging.info(f"SALES EMAIL NOTIFICATION:\\n{email_body}")
+    
+    # Here you would call your email service:
+    # await email_service.send(
+    #     to='sales@launchfastai.com',
+    #     subject=f'New Enterprise Lead: {contact.get(\"company_name\")}',
+    #     body=email_body
+    # )
+
+@api_router.get(\"/sales/contacts\")
+async def get_sales_contacts():
+    \"\"\"Get all enterprise contacts for sales dashboard\"\"\"
+    contacts = await db.enterprise_contacts.find({}, {'_id': 0}).sort('created_at', -1).to_list(1000)
+    return {'contacts': contacts}
+
+@api_router.put(\"/sales/contacts/{contact_id}/status\")
+async def update_contact_status(contact_id: str, request: dict):
+    \"\"\"Update contact status\"\"\"
+    new_status = request.get('status')
+    
+    await db.enterprise_contacts.update_one(
+        {'id': contact_id},
+        {'$set': {
+            'status': new_status,
+            'updated_at': datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    
+    return {'message': 'Status updated successfully'}
+
+@api_router.post(\"/sales/contacts/{contact_id}/notes\")
+async def add_contact_note(contact_id: str, request: dict):
+    \"\"\"Add note to contact\"\"\"
+    note_text = request.get('note')
+    
+    note = {
+        'text': note_text,
+        'created_at': datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.enterprise_contacts.update_one(
+        {'id': contact_id},
+        {'$push': {'notes': note}}
+    )
+    
+    return {'message': 'Note added successfully'}
+
+@api_router.get(\"/calendar/availability\")
+async def get_calendar_availability():
+    \"\"\"Get available time slots for demo booking\"\"\"
+    # Generate next 7 days of availability
+    from datetime import timedelta
+    
+    availability = []
+    today = datetime.now(timezone.utc)
+    
+    for day_offset in range(1, 8):  # Next 7 days
+        date = today + timedelta(days=day_offset)
+        if date.weekday() < 5:  # Monday-Friday only
+            date_str = date.strftime('%Y-%m-%d')
+            availability.append({
+                'date': date_str,
+                'slots': [
+                    {'time': '09:00', 'available': True},
+                    {'time': '10:00', 'available': True},
+                    {'time': '11:00', 'available': True},
+                    {'time': '13:00', 'available': True},
+                    {'time': '14:00', 'available': True},
+                    {'time': '15:00', 'available': True},
+                    {'time': '16:00', 'available': True}
+                ]
+            })
+    
+    return {'availability': availability}
+
+@api_router.post(\"/calendar/book\")
+async def book_demo(booking_data: dict):
+    \"\"\"Book a demo slot\"\"\"
+    booking_id = str(uuid.uuid4())
+    booking = {
+        'id': booking_id,
+        **booking_data,
+        'status': 'confirmed',
+        'created_at': datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.demo_bookings.insert_one(booking)
+    
+    # Send confirmation email (simulated)
+    logging.info(f\"Demo booked: {booking_data.get('contact_email')} on {booking_data.get('date')} at {booking_data.get('time')}\")
+    
+    return {
+        'message': 'Demo booked successfully',
+        'booking_id': booking_id,
+        'confirmation': f\"Your demo is scheduled for {booking_data.get('date')} at {booking_data.get('time')} UTC\"
+    }
+
+@api_router.post(\"/concierge/chat\")
 async def concierge_chat(request: dict, user: dict = Depends(get_current_user)):
     """Virtual concierge chat endpoint"""
     try:

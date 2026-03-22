@@ -5,7 +5,7 @@ import time
 from datetime import datetime
 
 class LaunchFastAITester:
-    def __init__(self, base_url="https://fast-cash-app-8.preview.emergentagent.com/api"):
+    def __init__(self, base_url="https://sales-ai-deploy.preview.emergentagent.com/api"):
         self.base_url = base_url
         self.token = None
         self.user_id = None
@@ -222,7 +222,7 @@ class LaunchFastAITester:
             200,
             data={
                 "package_id": "pro_monthly",
-                "origin_url": "https://fast-cash-app-8.preview.emergentagent.com",
+                "origin_url": "https://sales-ai-deploy.preview.emergentagent.com",
                 "metadata": {"test": "true"}
             }
         )

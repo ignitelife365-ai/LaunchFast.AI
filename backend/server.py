@@ -34,9 +34,43 @@ STRIPE_API_KEY = os.environ.get('STRIPE_API_KEY')
 
 # ENTERPRISE PRICING TIERS
 PRICING_TIERS = {
+    "personal": {
+        "name": "Personal",
+        "price_monthly": 9.0,
+        "price_annual": 90.0,
+        "period": "month",
+        "agents_limit": 1,
+        "pages_limit": 1,
+        "features": [
+            "1 Personal AI Assistant",
+            "1 Landing Page",
+            "Personal Productivity Tools",
+            "Learning & Research Assistant",
+            "Email Support",
+            "Community Access"
+        ]
+    },
+    "creator": {
+        "name": "Creator",
+        "price_monthly": 29.0,
+        "price_annual": 290.0,
+        "period": "month",
+        "agents_limit": 3,
+        "pages_limit": 3,
+        "features": [
+            "3 AI Assistants",
+            "3 Landing Pages",
+            "Content Creation Tools",
+            "Social Media Assistant",
+            "Writing & Research Helper",
+            "Priority Email Support",
+            "Custom Branding"
+        ]
+    },
     "starter": {
         "name": "Starter",
-        "price": 49.0,
+        "price_monthly": 49.0,
+        "price_annual": 490.0,
         "period": "month",
         "agents_limit": 1,
         "pages_limit": 3,
@@ -50,7 +84,8 @@ PRICING_TIERS = {
     },
     "professional": {
         "name": "Professional",
-        "price": 299.0,
+        "price_monthly": 299.0,
+        "price_annual": 2990.0,
         "period": "month",
         "agents_limit": 3,
         "pages_limit": 10,
@@ -65,7 +100,8 @@ PRICING_TIERS = {
     },
     "business": {
         "name": "Business",
-        "price": 999.0,
+        "price_monthly": 999.0,
+        "price_annual": 9990.0,
         "period": "month",
         "agents_limit": 10,
         "pages_limit": -1,  # unlimited
@@ -82,7 +118,8 @@ PRICING_TIERS = {
     },
     "growth": {
         "name": "Growth",
-        "price": 2499.0,
+        "price_monthly": 2499.0,
+        "price_annual": 24990.0,
         "period": "month",
         "agents_limit": 25,
         "pages_limit": -1,
@@ -101,7 +138,8 @@ PRICING_TIERS = {
     },
     "enterprise": {
         "name": "Enterprise",
-        "price": 7999.0,
+        "price_monthly": 7999.0,
+        "price_annual": 79990.0,
         "period": "month",
         "agents_limit": -1,  # unlimited
         "pages_limit": -1,
@@ -122,7 +160,8 @@ PRICING_TIERS = {
     },
     "enterprise_plus": {
         "name": "Enterprise Plus",
-        "price": 0.0,  # Custom pricing
+        "price_monthly": 0.0,  # Custom pricing
+        "price_annual": 0.0,
         "period": "custom",
         "agents_limit": -1,
         "pages_limit": -1,
@@ -808,17 +847,17 @@ async def send_sales_notification(contact):
     # Here you would call your email service:
     # await email_service.send(
     #     to='sales@launchfastai.com',
-    #     subject=f'New Enterprise Lead: {contact.get("company_name)"}',
+    #     subject=f'New Enterprise Lead: {contact.get("company_name")}',
     #     body=email_body
     # )
 
-@api_router.get("/sales/contacts)"
+@api_router.get("/sales/contacts")
 async def get_sales_contacts():
     """Get all enterprise contacts for sales dashboard"""
     contacts = await db.enterprise_contacts.find({}, {'_id': 0}).sort('created_at', -1).to_list(1000)
     return {'contacts': contacts}
 
-@api_router.put("/sales/contacts/{contact_id}/status)"
+@api_router.put("/sales/contacts/{contact_id}/status")
 async def update_contact_status(contact_id: str, request: dict):
     """Update contact status"""
     new_status = request.get('status')
@@ -833,7 +872,7 @@ async def update_contact_status(contact_id: str, request: dict):
     
     return {'message': 'Status updated successfully'}
 
-@api_router.post("/sales/contacts/{contact_id}/notes)"
+@api_router.post("/sales/contacts/{contact_id}/notes")
 async def add_contact_note(contact_id: str, request: dict):
     """Add note to contact"""
     note_text = request.get('note')
@@ -850,7 +889,7 @@ async def add_contact_note(contact_id: str, request: dict):
     
     return {'message': 'Note added successfully'}
 
-@api_router.get("/calendar/availability)"
+@api_router.get("/calendar/availability")
 async def get_calendar_availability():
     """Get available time slots for demo booking"""
     # Generate next 7 days of availability
@@ -878,7 +917,7 @@ async def get_calendar_availability():
     
     return {'availability': availability}
 
-@api_router.post("/calendar/book)"
+@api_router.post("/calendar/book")
 async def book_demo(booking_data: dict):
     """Book a demo slot"""
     booking_id = str(uuid.uuid4())
@@ -892,7 +931,7 @@ async def book_demo(booking_data: dict):
     await db.demo_bookings.insert_one(booking)
     
     # Send confirmation email (simulated)
-    logging.info(f"Demo booked: {booking_data.get('contact_email')} on {booking_data.get('date')} at {booking_data.get('time')})"
+    logging.info(f"Demo booked: {booking_data.get('contact_email')} on {booking_data.get('date')} at {booking_data.get('time')}")
     
     return {
         'message': 'Demo booked successfully',
@@ -900,14 +939,14 @@ async def book_demo(booking_data: dict):
         'confirmation': f"Your demo is scheduled for {booking_data.get('date')} at {booking_data.get('time')} UTC"
     }
 
-@api_router.post("/concierge/chat)"
+@api_router.post("/concierge/chat")
 async def concierge_chat(request: dict, user: dict = Depends(get_current_user)):
     """Virtual concierge chat endpoint"""
     try:
         user_message = request.get('message', '')
         
         # System prompt for the concierge
-        system_prompt = '''You are a knowledgeable virtual concierge for LaunchFast AI, an enterprise AI agent platform. 
+        system_prompt = """You are a knowledgeable virtual concierge for LaunchFast AI, an enterprise AI agent platform. 
 
 Key information:
 - Pricing: Starter ($49), Professional ($299), Business ($999), Growth ($2,499), Enterprise ($7,999), Enterprise Plus (custom)
@@ -919,13 +958,13 @@ Key information:
 - Partner program: 30% recurring commission
 
 Be helpful, professional, and guide users to the right solution. If they need enterprise features, encourage them to contact sales.
-'''
+"""
         
         chat = LlmChat(
             api_key=EMERGENT_LLM_KEY,
             session_id=f"concierge_{user['id']}",
             system_message=system_prompt
-        ).with_model("openai", "gpt-5.2)"
+        ).with_model("openai", "gpt-5.2")
         
         message = UserMessage(text=user_message)
         response = await chat.send_message(message)
@@ -984,6 +1023,104 @@ async def simulator_test(request: dict, user: dict = Depends(get_current_user)):
     except Exception as e:
         logging.error(f"Simulator test error: {str(e)}")
         raise HTTPException(status_code=500, detail="Simulator test failed")
+
+# ============ ADMIN ENDPOINTS ============
+
+@api_router.get("/admin/enterprise-contacts")
+async def get_admin_enterprise_contacts():
+    """Get all enterprise contacts for admin QA dashboard"""
+    contacts = await db.enterprise_contacts.find({}, {'_id': 0}).sort('created_at', -1).to_list(1000)
+    return {'contacts': contacts}
+
+@api_router.get("/admin/agent-configs")
+async def get_admin_agent_configs():
+    """Get all AI agent configurations for admin review"""
+    agents = await db.ai_agents.find({}, {'_id': 0}).sort('created_at', -1).to_list(1000)
+    return {'agents': agents}
+
+@api_router.get("/admin/users")
+async def get_admin_users():
+    """Get all users for admin dashboard"""
+    users = await db.users.find({}, {'_id': 0, 'password_hash': 0}).sort('created_at', -1).to_list(1000)
+    return {'users': users}
+
+@api_router.get("/admin/issues")
+async def get_admin_issues():
+    """Get all QA issues"""
+    issues = await db.qa_issues.find({}, {'_id': 0}).sort('created_at', -1).to_list(1000)
+    return {'issues': issues}
+
+@api_router.put("/admin/contacts/{contact_id}/qa")
+async def update_contact_qa_status(contact_id: str, request: dict):
+    """Update QA status for enterprise contact"""
+    qa_status = request.get('qa_status')
+    qa_notes = request.get('qa_notes', '')
+    
+    await db.enterprise_contacts.update_one(
+        {'id': contact_id},
+        {'$set': {
+            'qa_status': qa_status,
+            'qa_notes': qa_notes,
+            'qa_updated_at': datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    
+    return {'message': 'QA status updated successfully'}
+
+@api_router.put("/admin/agents/{agent_id}")
+async def update_admin_agent(agent_id: str, updates: dict):
+    """Update agent configuration from admin dashboard"""
+    updates['updated_at'] = datetime.now(timezone.utc).isoformat()
+    
+    await db.ai_agents.update_one(
+        {'id': agent_id},
+        {'$set': updates}
+    )
+    
+    return {'message': 'Agent configuration updated successfully'}
+
+@api_router.post("/admin/issues")
+async def create_qa_issue(issue_data: dict):
+    """Create a new QA issue"""
+    issue_id = str(uuid.uuid4())
+    issue = {
+        'id': issue_id,
+        **issue_data,
+        'status': 'open',
+        'created_at': datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.qa_issues.insert_one(issue)
+    
+    return {'message': 'Issue created successfully', 'issue_id': issue_id}
+
+@api_router.get("/admin/analytics")
+async def get_admin_analytics():
+    """Get analytics data for admin dashboard"""
+    # Get counts
+    total_users = await db.users.count_documents({})
+    total_agents = await db.ai_agents.count_documents({})
+    total_pages = await db.landing_pages.count_documents({})
+    total_contacts = await db.enterprise_contacts.count_documents({})
+    total_payments = await db.payment_transactions.count_documents({'payment_status': 'paid'})
+    
+    # Get status distribution for contacts
+    contact_statuses = {}
+    pipeline = [
+        {'$group': {'_id': '$qa_status', 'count': {'$sum': 1}}}
+    ]
+    async for doc in db.enterprise_contacts.aggregate(pipeline):
+        status = doc['_id'] or 'new'
+        contact_statuses[status] = doc['count']
+    
+    return {
+        'total_users': total_users,
+        'total_agents': total_agents,
+        'total_pages': total_pages,
+        'total_contacts': total_contacts,
+        'total_payments': total_payments,
+        'contact_statuses': contact_statuses
+    }
 
 # ============ BASIC ENDPOINTS ============
 

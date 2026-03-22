@@ -7,6 +7,8 @@ import ROICalculatorPage from '@/pages/ROICalculatorPage';
 import CaseStudiesPage from '@/pages/CaseStudiesPage';
 import PartnerProgramPage from '@/pages/PartnerProgramPage';
 import SalesDashboardPage from '@/pages/SalesDashboardPage';
+import EnterpriseContactPage from '@/pages/EnterpriseContactPage';
+import AdminDashboard from '@/pages/AdminDashboard';
 import LoginPage from '@/pages/LoginPage';
 import RegisterPage from '@/pages/RegisterPage';
 import DashboardPage from '@/pages/DashboardPage';
@@ -30,6 +32,8 @@ function App() {
           <Route path="/case-studies" element={<CaseStudiesPage />} />
           <Route path="/partners" element={<PartnerProgramPage />} />
           <Route path="/sales-dashboard" element={<SalesDashboardPage />} />
+          <Route path="/enterprise-contact" element={<EnterpriseContactPage />} />
+          <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />

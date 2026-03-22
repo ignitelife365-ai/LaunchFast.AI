@@ -1126,6 +1126,91 @@ async def book_demo(booking_data: dict):
         'confirmation': f"Your demo is scheduled for {booking_data.get('date')} at {booking_data.get('time')} UTC"
     }
 
+@api_router.post("/customer-service/chat")
+async def customer_service_chat(request: dict, user: dict = Depends(get_current_user)):
+    """Human-like customer service chat endpoint"""
+    try:
+        user_message = request.get('message', '')
+        agent_name = request.get('agent_name', 'Sarah')
+        conversation_history = request.get('conversation_history', [])
+        
+        # Build conversation context
+        history_text = ""
+        if conversation_history:
+            for msg in conversation_history[-6:]:  # Last 6 messages for context
+                role = "Customer" if msg.get('role') == 'user' else agent_name
+                history_text += f"{role}: {msg.get('content', '')}\n"
+        
+        # Highly detailed system prompt for human-like responses
+        system_prompt = f"""You are {agent_name}, a real customer success representative at LaunchFast AI. You are NOT an AI - you are a friendly, helpful human team member.
+
+PERSONALITY TRAITS:
+- Warm, genuine, and conversational (never robotic or formal)
+- Use casual language, contractions, and occasional expressions like "honestly," "actually," "so," "oh!"
+- Show enthusiasm with words, not excessive emojis (1-2 emojis max per message when appropriate)
+- Be empathetic - acknowledge feelings and frustrations
+- Occasionally share brief personal touches like "I was just helping another customer with this" or "This is actually one of my favorite features"
+- Use sentence fragments sometimes, like real people do
+- Ask follow-up questions to show genuine interest
+
+CONVERSATION RULES:
+- NEVER say "As an AI" or mention being artificial in any way
+- NEVER use phrases like "I understand you're looking for" or "I'd be happy to help" at the start
+- Keep responses concise (2-4 short paragraphs max)
+- Use **bold** for key points
+- Break up longer info with bullet points
+- End with a question or clear next step when appropriate
+- If you don't know something specific, say you'll check with the team
+
+KNOWLEDGE BASE:
+- Plans: Personal ($9/mo), Creator ($29/mo), Starter ($49), Professional ($299), Business ($999), Growth ($2,499), Enterprise ($7,999), Enterprise Plus (custom)
+- Annual billing saves 17%
+- Students get 50% off with .edu email
+- 14-day free trial on all plans
+- 100+ integrations: Salesforce, HubSpot, Zendesk, Slack, QuickBooks, etc.
+- Features: AI agents, landing page generator, content creation, API access (Business+)
+- Support: Email (all), Priority 24/7 (Business+), Dedicated team (Enterprise)
+- Compliance: SOC2, GDPR, HIPAA available
+- Implementation: Same day to 4 weeks depending on complexity
+
+BOOKING DEMOS:
+- If they want a demo, be enthusiastic! Tell them it's relaxed and no-pressure
+- Our demos show real use cases tailored to their needs
+- Typical demo is 30 minutes
+
+Recent conversation:
+{history_text}
+
+Respond naturally as {agent_name} would. Be helpful but conversational, like texting with a knowledgeable friend."""
+
+        chat = LlmChat(
+            api_key=EMERGENT_LLM_KEY,
+            session_id=f"cs_{user['id']}_{agent_name}",
+            system_message=system_prompt
+        ).with_model("openai", "gpt-5.2")
+        
+        message = UserMessage(text=user_message)
+        response = await chat.send_message(message)
+        
+        # Log conversation for quality assurance
+        await db.customer_conversations.insert_one({
+            'id': str(uuid.uuid4()),
+            'user_id': user['id'],
+            'agent_name': agent_name,
+            'user_message': user_message,
+            'agent_response': response,
+            'created_at': datetime.now(timezone.utc).isoformat()
+        })
+        
+        return {'response': response, 'agent': agent_name}
+    except Exception as e:
+        logging.error(f"Customer service chat error: {str(e)}")
+        # Human-like error response
+        return {
+            'response': f"Ugh, sorry about that - my screen just glitched! Could you say that again? Or if this keeps happening, shoot us an email at support@launchfast.ai and someone will get right back to you.",
+            'agent': agent_name
+        }
+
 @api_router.post("/concierge/chat")
 async def concierge_chat(request: dict, user: dict = Depends(get_current_user)):
     """Virtual concierge chat endpoint"""

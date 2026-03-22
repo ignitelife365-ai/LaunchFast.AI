@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { Toaster } from '@/components/ui/sonner';
-import VirtualConcierge from '@/components/VirtualConcierge';
+import CustomerServiceChat from '@/components/CustomerServiceChat';
 import HomePage from '@/pages/HomePage';
 import SimulatorPage from '@/pages/SimulatorPage';
 import ROICalculatorPage from '@/pages/ROICalculatorPage';
@@ -47,7 +47,7 @@ function App() {
           <Route path="/payment-success" element={<ProtectedRoute><PaymentSuccessPage /></ProtectedRoute>} />
           <Route path="/payment-cancel" element={<ProtectedRoute><PaymentCancelPage /></ProtectedRoute>} />
         </Routes>
-        <VirtualConcierge />
+        <CustomerServiceChat />
         <Toaster position="top-right" />
       </BrowserRouter>
     </AuthProvider>

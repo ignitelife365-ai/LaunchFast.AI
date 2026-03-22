@@ -345,5 +345,84 @@ class TestPartnerProgram:
         print(f"✓ Partner application endpoint working - ID: {data['application_id']}")
 
 
+class TestCustomerServiceChat:
+    """Customer service chat endpoint tests - New human-like chatbot feature"""
+    
+    def test_customer_service_chat_authenticated(self):
+        """Test /api/customer-service/chat with authenticated user"""
+        # First register and get token
+        test_email = f"chat_test_{uuid.uuid4().hex[:8]}@example.com"
+        register_data = {
+            "email": test_email,
+            "password": "ChatTest123!"
+        }
+        
+        reg_response = requests.post(f"{BASE_URL}/api/auth/register", json=register_data)
+        assert reg_response.status_code == 200
+        token = reg_response.json()["token"]
+        
+        # Test chat endpoint
+        headers = {"Authorization": f"Bearer {token}"}
+        chat_data = {
+            "message": "What are your pricing plans?",
+            "agent_name": "Sarah",
+            "conversation_history": []
+        }
+        
+        response = requests.post(f"{BASE_URL}/api/customer-service/chat", json=chat_data, headers=headers)
+        assert response.status_code == 200
+        data = response.json()
+        
+        assert "response" in data
+        assert "agent" in data
+        assert data["agent"] == "Sarah"
+        assert len(data["response"]) > 0
+        print(f"✓ Customer service chat working - Agent: {data['agent']}")
+    
+    def test_customer_service_chat_unauthenticated(self):
+        """Test /api/customer-service/chat without authentication returns 403"""
+        chat_data = {
+            "message": "Hello",
+            "agent_name": "Sarah",
+            "conversation_history": []
+        }
+        
+        response = requests.post(f"{BASE_URL}/api/customer-service/chat", json=chat_data)
+        assert response.status_code == 403
+        print("✓ Customer service chat correctly requires authentication")
+    
+    def test_customer_service_chat_with_history(self):
+        """Test customer service chat with conversation history"""
+        # Register and get token
+        test_email = f"chat_history_{uuid.uuid4().hex[:8]}@example.com"
+        register_data = {
+            "email": test_email,
+            "password": "ChatHistory123!"
+        }
+        
+        reg_response = requests.post(f"{BASE_URL}/api/auth/register", json=register_data)
+        token = reg_response.json()["token"]
+        
+        headers = {"Authorization": f"Bearer {token}"}
+        
+        # First message
+        chat_data = {
+            "message": "Tell me about your features",
+            "agent_name": "Sarah",
+            "conversation_history": [
+                {"role": "assistant", "content": "Hey there! I'm Sarah from the LaunchFast team."},
+                {"role": "user", "content": "Hi Sarah!"}
+            ]
+        }
+        
+        response = requests.post(f"{BASE_URL}/api/customer-service/chat", json=chat_data, headers=headers)
+        assert response.status_code == 200
+        data = response.json()
+        
+        assert "response" in data
+        assert len(data["response"]) > 0
+        print("✓ Customer service chat with conversation history working")
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v", "--tb=short"])

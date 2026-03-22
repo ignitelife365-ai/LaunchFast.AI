@@ -21,6 +21,7 @@ User requested an app that "instantly brings in revenue", which evolved into a s
 - [x] **Content Creator landing page** (`/creators`) with YouTube, TikTok, Instagram tools
 - [x] **Student discount system** (50% off with .edu email verification)
 - [x] **Multi-platform deployment page** (`/deploy`) with Web Widget, API, Mobile, Desktop, Team options
+- [x] **Human-like Customer Service Chat** - AI agent "Sarah" with personality, demo booking, quick actions
 - [x] AI Landing Page Generator
 - [x] Custom AI Agent Request system
 - [x] AI Agent Marketplace with preset agents
@@ -31,7 +32,6 @@ User requested an app that "instantly brings in revenue", which evolved into a s
 - [x] Enterprise Contact Form with lead capture
 - [x] Sales Dashboard for lead management
 - [x] Admin/QA Dashboard with password protection
-- [x] Virtual Concierge chat widget
 - [x] Stripe payment integration
 - [x] Calendar availability for demo booking
 

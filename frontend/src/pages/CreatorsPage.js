@@ -157,56 +157,80 @@ export default function CreatorsPage() {
       </nav>
 
       {/* Hero Section */}
-      <section className="py-20 bg-gradient-to-b from-violet-50 to-white">
+      <section className="py-16 bg-gradient-to-b from-violet-50 to-white overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="text-center max-w-4xl mx-auto"
-          >
-            <Badge className="mb-6 bg-violet-100 text-violet-700 px-4 py-2">
-              <Sparkles className="w-4 h-4 mr-2 inline" />
-              Built for Content Creators
-            </Badge>
-            
-            <h1 className="text-5xl md:text-7xl font-heading font-bold tracking-tight leading-[1.1] text-primary mb-6">
-              Create More.
-              <span className="block bg-gradient-to-r from-pink-500 via-violet-500 to-indigo-500 bg-clip-text text-transparent">
-                Stress Less.
-              </span>
-            </h1>
-            
-            <p className="text-lg md:text-xl leading-relaxed text-slate-600 mb-8 max-w-2xl mx-auto">
-              AI-powered tools designed specifically for YouTube, TikTok, and Instagram creators. 
-              Generate scripts, captions, and ideas 10x faster.
-            </p>
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.6 }}
+            >
+              <Badge className="mb-6 bg-violet-100 text-violet-700 px-4 py-2">
+                <Sparkles className="w-4 h-4 mr-2 inline" />
+                Built for Content Creators
+              </Badge>
+              
+              <h1 className="text-4xl md:text-6xl font-heading font-bold tracking-tight leading-[1.1] text-primary mb-6">
+                Create More.
+                <span className="block bg-gradient-to-r from-pink-500 via-violet-500 to-indigo-500 bg-clip-text text-transparent">
+                  Stress Less.
+                </span>
+              </h1>
+              
+              <p className="text-lg leading-relaxed text-slate-600 mb-8 max-w-xl">
+                AI-powered tools designed specifically for YouTube, TikTok, and Instagram creators. 
+                Generate scripts, captions, and ideas 10x faster.
+              </p>
 
-            <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
-              <Link to="/register">
-                <Button size="lg" className="rounded-full px-8 py-6 text-lg bg-gradient-to-r from-pink-500 to-violet-600 text-white hover:opacity-90 shadow-lg shadow-violet-200 transition-all active:scale-95 font-bold">
-                  Start Free Trial
-                  <ArrowRight className="ml-2 w-5 h-5" />
-                </Button>
-              </Link>
-              <Link to="/simulator">
-                <Button size="lg" variant="outline" className="rounded-full px-8 py-6 text-lg border-violet-200 hover:bg-violet-50 transition-all active:scale-95 font-medium">
-                  Try Demo
-                </Button>
-              </Link>
-            </div>
+              <div className="flex flex-col sm:flex-row gap-4 mb-8">
+                <Link to="/register">
+                  <Button size="lg" className="rounded-full px-8 py-6 text-lg bg-gradient-to-r from-pink-500 to-violet-600 text-white hover:opacity-90 shadow-lg shadow-violet-200 transition-all active:scale-95 font-bold">
+                    Start Free Trial
+                    <ArrowRight className="ml-2 w-5 h-5" />
+                  </Button>
+                </Link>
+                <Link to="/simulator">
+                  <Button size="lg" variant="outline" className="rounded-full px-8 py-6 text-lg border-violet-200 hover:bg-violet-50 transition-all active:scale-95 font-medium">
+                    Try Demo
+                  </Button>
+                </Link>
+              </div>
 
-            <div className="flex items-center justify-center gap-8 text-sm text-slate-600">
-              <div className="flex items-center gap-2">
-                <Check className="w-5 h-5 text-green-500" />
-                <span>No credit card required</span>
+              <div className="flex items-center gap-8 text-sm text-slate-600">
+                <div className="flex items-center gap-2">
+                  <Check className="w-5 h-5 text-green-500" />
+                  <span>No credit card required</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Check className="w-5 h-5 text-green-500" />
+                  <span>Cancel anytime</span>
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <Check className="w-5 h-5 text-green-500" />
-                <span>Cancel anytime</span>
+            </motion.div>
+
+            {/* Hero Image */}
+            <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+              className="relative"
+            >
+              <img 
+                src="https://static.prod-images.emergentagent.com/jobs/50f38844-8524-433b-96f3-2cf03c386e41/images/54541065896bb1f75f8c349a69570e6971273585e7522cd4832773f708d467c4.png" 
+                alt="Content Creator Workspace" 
+                className="rounded-2xl shadow-2xl"
+              />
+              {/* Floating stats */}
+              <div className="absolute -bottom-4 -left-4 bg-white rounded-xl shadow-lg p-4 z-20">
+                <p className="text-2xl font-bold text-violet-600">10x</p>
+                <p className="text-xs text-slate-500">Faster Content</p>
               </div>
-            </div>
-          </motion.div>
+              <div className="absolute -top-4 -right-4 bg-white rounded-xl shadow-lg p-4 z-20">
+                <p className="text-2xl font-bold text-pink-600">50K+</p>
+                <p className="text-xs text-slate-500">Creators</p>
+              </div>
+            </motion.div>
+          </div>
         </div>
       </section>
 

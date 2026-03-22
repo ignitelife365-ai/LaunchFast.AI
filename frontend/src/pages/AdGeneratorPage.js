@@ -140,19 +140,46 @@ export default function AdGeneratorPage() {
       {/* Hero */}
       <section className="py-12 bg-gradient-to-b from-violet-50 to-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto">
-            <Badge className="mb-4 bg-violet-100 text-violet-700 px-4 py-2">
-              <Wand2 className="w-4 h-4 mr-2 inline" />
-              AI-Powered Ad Creation
-            </Badge>
-            <h1 className="text-4xl md:text-5xl font-heading font-bold text-primary mb-4">
-              Generate High-Converting Ads
-              <span className="text-violet-600"> in Seconds</span>
-            </h1>
-            <p className="text-lg text-slate-600">
-              Create professional ad copy, scripts, and creative concepts for Meta, Google, TikTok, and more.
-              Powered by AI trained on millions of successful campaigns.
-            </p>
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <div>
+              <Badge className="mb-4 bg-violet-100 text-violet-700 px-4 py-2">
+                <Wand2 className="w-4 h-4 mr-2 inline" />
+                AI-Powered Ad Creation
+              </Badge>
+              <h1 className="text-4xl md:text-5xl font-heading font-bold text-primary mb-4">
+                Generate High-Converting Ads
+                <span className="text-violet-600"> in Seconds</span>
+              </h1>
+              <p className="text-lg text-slate-600 mb-6">
+                Create professional ad copy, scripts, and creative concepts for Meta, Google, TikTok, and more.
+                Powered by AI trained on millions of successful campaigns.
+              </p>
+              <div className="flex items-center gap-6 text-sm">
+                <div className="flex items-center gap-2">
+                  <Check className="w-5 h-5 text-green-500" />
+                  <span>Multi-platform</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Check className="w-5 h-5 text-green-500" />
+                  <span>10+ Variations</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Check className="w-5 h-5 text-green-500" />
+                  <span>A/B Ready</span>
+                </div>
+              </div>
+            </div>
+            <div className="relative">
+              <img 
+                src="https://static.prod-images.emergentagent.com/jobs/50f38844-8524-433b-96f3-2cf03c386e41/images/e88db706111de451e0082773e9c229b3364e2da2e612523f5e6cf10b39531d2c.png" 
+                alt="AI Generated Ad Examples" 
+                className="rounded-2xl shadow-xl"
+              />
+              <div className="absolute -bottom-4 -right-4 bg-white rounded-xl shadow-lg p-4 z-20">
+                <p className="text-xl font-bold text-violet-600">5x ROAS</p>
+                <p className="text-xs text-slate-500">Avg. improvement</p>
+              </div>
+            </div>
           </div>
         </div>
       </section>

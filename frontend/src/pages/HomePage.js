@@ -270,50 +270,92 @@ export default function HomePage() {
       </nav>
 
       {/* Hero Section */}
-      <section className="py-24 md:py-32">
+      <section className="py-16 md:py-24 overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="text-center max-w-4xl mx-auto"
-          >
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent/10 text-accent font-medium text-sm mb-8">
-              <Star className="w-4 h-4" />
-              Save 90%+ vs Traditional AI Consulting
-            </div>
-            <h1 className="text-5xl md:text-7xl font-heading font-bold tracking-tight leading-[1.1] text-primary mb-6">
-              Your Personal AI
-              <span className="block bg-gradient-to-r from-accent to-accent-purple bg-clip-text text-transparent">
-                Starts at $9/month
-              </span>
-            </h1>
-            <p className="text-lg md:text-xl leading-relaxed text-slate-600 mb-8 max-w-2xl mx-auto">
-              From students to enterprises - get AI assistants that actually work. Content creation, research, productivity, or full business automation. No coding required.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link to="/simulator">
-                <Button data-testid="hero-simulator-button" size="lg" className="rounded-full px-8 py-6 text-lg bg-gradient-to-r from-accent to-accent-purple text-white hover:opacity-90 shadow-lg shadow-accent/25 transition-all active:scale-95 font-bold">
-                  Try Interactive Demo
-                  <ArrowRight className="ml-2 w-5 h-5" />
-                </Button>
-              </Link>
-              <Link to="/roi-calculator">
-                <Button data-testid="roi-calc-button" size="lg" variant="outline" className="rounded-full px-8 py-6 text-lg border-slate-200 hover:bg-slate-50 transition-all active:scale-95 font-medium">
-                  Calculate Your ROI
-                </Button>
-              </Link>
-            </div>
-            
-            <div className="mt-6 flex items-center justify-center gap-6 text-sm text-slate-600">
-              <Link to="/case-studies" className="hover:text-accent transition-colors">
-                View Success Stories
-              </Link>
-              <Link to="/partners" className="hover:text-accent transition-colors">
-                Partner Program
-              </Link>
-            </div>
-          </motion.div>
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.6 }}
+            >
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent/10 text-accent font-medium text-sm mb-6">
+                <Star className="w-4 h-4" />
+                Save 90%+ vs Traditional AI Consulting
+              </div>
+              <h1 className="text-4xl md:text-6xl font-heading font-bold tracking-tight leading-[1.1] text-primary mb-6">
+                Your Personal AI
+                <span className="block bg-gradient-to-r from-accent to-accent-purple bg-clip-text text-transparent">
+                  Starts at $9/month
+                </span>
+              </h1>
+              <p className="text-lg leading-relaxed text-slate-600 mb-8 max-w-xl">
+                From students to enterprises - get AI assistants that actually work. Content creation, research, productivity, or full business automation. No coding required.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4">
+                <Link to="/simulator">
+                  <Button data-testid="hero-simulator-button" size="lg" className="rounded-full px-8 py-6 text-lg bg-gradient-to-r from-accent to-accent-purple text-white hover:opacity-90 shadow-lg shadow-accent/25 transition-all active:scale-95 font-bold">
+                    Try Interactive Demo
+                    <ArrowRight className="ml-2 w-5 h-5" />
+                  </Button>
+                </Link>
+                <Link to="/ads">
+                  <Button data-testid="roi-calc-button" size="lg" variant="outline" className="rounded-full px-8 py-6 text-lg border-slate-200 hover:bg-slate-50 transition-all active:scale-95 font-medium">
+                    AI Ad Generator
+                  </Button>
+                </Link>
+              </div>
+              
+              <div className="mt-6 flex items-center gap-6 text-sm text-slate-600">
+                <Link to="/case-studies" className="hover:text-accent transition-colors">
+                  View Success Stories
+                </Link>
+                <Link to="/partners" className="hover:text-accent transition-colors">
+                  Partner Program
+                </Link>
+              </div>
+            </motion.div>
+
+            {/* Hero Image */}
+            <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+              className="relative"
+            >
+              <div className="relative z-10">
+                <img 
+                  src="https://static.prod-images.emergentagent.com/jobs/50f38844-8524-433b-96f3-2cf03c386e41/images/bf83c16848bc83ffe2808307197a73969ef334a6da5b6b27f0058d727c90dee7.png" 
+                  alt="LaunchFast AI Dashboard" 
+                  className="rounded-2xl shadow-2xl"
+                />
+              </div>
+              {/* Floating elements */}
+              <div className="absolute -bottom-6 -left-6 bg-white rounded-xl shadow-lg p-4 z-20">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
+                    <Check className="w-5 h-5 text-green-600" />
+                  </div>
+                  <div>
+                    <p className="font-semibold text-primary text-sm">AI Ready</p>
+                    <p className="text-xs text-slate-500">Deploy in minutes</p>
+                  </div>
+                </div>
+              </div>
+              <div className="absolute -top-4 -right-4 bg-white rounded-xl shadow-lg p-4 z-20">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-violet-100 flex items-center justify-center">
+                    <Zap className="w-5 h-5 text-violet-600" />
+                  </div>
+                  <div>
+                    <p className="font-semibold text-primary text-sm">10x Faster</p>
+                    <p className="text-xs text-slate-500">Than manual work</p>
+                  </div>
+                </div>
+              </div>
+              {/* Background gradient */}
+              <div className="absolute inset-0 bg-gradient-to-r from-violet-200 to-pink-200 rounded-3xl -rotate-3 scale-105 -z-10 opacity-50"></div>
+            </motion.div>
+          </div>
         </div>
       </section>
 
@@ -382,6 +424,124 @@ export default function HomePage() {
                 </p>
               </motion.div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Visual Showcase Section */}
+      <section className="py-20 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl font-heading font-semibold text-primary mb-4">
+              See It In Action
+            </h2>
+            <p className="text-lg text-slate-600 max-w-2xl mx-auto">
+              Real examples of what you can create with LaunchFast AI
+            </p>
+          </div>
+
+          <div className="grid lg:grid-cols-3 gap-8">
+            {/* AI Chat Interface */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              viewport={{ once: true }}
+              className="group"
+            >
+              <div className="relative overflow-hidden rounded-2xl shadow-lg">
+                <img 
+                  src="https://static.prod-images.emergentagent.com/jobs/50f38844-8524-433b-96f3-2cf03c386e41/images/cdfa1163dc656a480f76d475d6bad870016774b1c6c08aec08691c6471486832.png" 
+                  alt="AI Chat Interface" 
+                  className="w-full h-80 object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                <div className="absolute bottom-0 left-0 right-0 p-6">
+                  <h3 className="text-xl font-bold text-white mb-2">AI Chat Assistant</h3>
+                  <p className="text-white/80 text-sm">Human-like conversations that help your customers 24/7</p>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Ad Creative Examples */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.1 }}
+              viewport={{ once: true }}
+              className="group"
+            >
+              <div className="relative overflow-hidden rounded-2xl shadow-lg">
+                <img 
+                  src="https://static.prod-images.emergentagent.com/jobs/50f38844-8524-433b-96f3-2cf03c386e41/images/e88db706111de451e0082773e9c229b3364e2da2e612523f5e6cf10b39531d2c.png" 
+                  alt="AI Generated Ad Creatives" 
+                  className="w-full h-80 object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                <div className="absolute bottom-0 left-0 right-0 p-6">
+                  <h3 className="text-xl font-bold text-white mb-2">AI Ad Generator</h3>
+                  <p className="text-white/80 text-sm">Create stunning ad campaigns for any platform instantly</p>
+                </div>
+              </div>
+              <Link to="/ads" className="mt-4 inline-flex items-center text-accent hover:underline text-sm font-medium">
+                Try Ad Generator <ArrowRight className="w-4 h-4 ml-1" />
+              </Link>
+            </motion.div>
+
+            {/* Content Creator Workspace */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+              viewport={{ once: true }}
+              className="group"
+            >
+              <div className="relative overflow-hidden rounded-2xl shadow-lg">
+                <img 
+                  src="https://static.prod-images.emergentagent.com/jobs/50f38844-8524-433b-96f3-2cf03c386e41/images/54541065896bb1f75f8c349a69570e6971273585e7522cd4832773f708d467c4.png" 
+                  alt="Content Creator Workspace" 
+                  className="w-full h-80 object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                <div className="absolute bottom-0 left-0 right-0 p-6">
+                  <h3 className="text-xl font-bold text-white mb-2">Creator Studio</h3>
+                  <p className="text-white/80 text-sm">Tools for YouTube, TikTok, and Instagram creators</p>
+                </div>
+              </div>
+              <Link to="/creators" className="mt-4 inline-flex items-center text-accent hover:underline text-sm font-medium">
+                Explore Creator Tools <ArrowRight className="w-4 h-4 ml-1" />
+              </Link>
+            </motion.div>
+          </div>
+
+          {/* Video Demo Section */}
+          <div className="mt-16">
+            <div className="bg-gradient-to-r from-violet-600 to-purple-600 rounded-3xl p-8 md:p-12">
+              <div className="grid md:grid-cols-2 gap-8 items-center">
+                <div>
+                  <h3 className="text-3xl font-heading font-bold text-white mb-4">
+                    Watch How It Works
+                  </h3>
+                  <p className="text-white/80 mb-6">
+                    See how businesses are using LaunchFast AI to automate their workflows, 
+                    generate content, and scale their operations.
+                  </p>
+                  <Link to="/simulator">
+                    <Button size="lg" className="rounded-full bg-white text-violet-600 hover:bg-violet-50 font-semibold">
+                      Try Live Demo
+                      <ArrowRight className="w-5 h-5 ml-2" />
+                    </Button>
+                  </Link>
+                </div>
+                <div className="relative">
+                  <div className="aspect-video bg-black/20 rounded-xl flex items-center justify-center cursor-pointer hover:bg-black/30 transition-colors">
+                    <div className="w-20 h-20 rounded-full bg-white/90 flex items-center justify-center">
+                      <div className="w-0 h-0 border-l-[20px] border-l-violet-600 border-y-[12px] border-y-transparent ml-1"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>

@@ -16,7 +16,7 @@ User requested an app that "instantly brings in revenue", which evolved into a s
 ### Implemented Features (100% Complete)
 - [x] User authentication (JWT-based registration/login)
 - [x] Multi-tier pricing structure (8 tiers from Personal to Enterprise Plus)
-- [x] **Monthly/Annual billing toggle** with 17% savings display
+- [x] **Monthly/Annual billing toggle** with **20% savings** display
 - [x] **Individual-focused pricing section** (Personal & Creator tiers)
 - [x] **Content Creator landing page** (`/creators`) with YouTube, TikTok, Instagram tools
 - [x] **Student discount system** (50% off with .edu email verification)
@@ -26,6 +26,8 @@ User requested an app that "instantly brings in revenue", which evolved into a s
 - [x] **Dedicated Checkout Page** (`/checkout`) with trust badges and plan comparison
 - [x] **SEO Optimization** - Meta tags, Open Graph, JSON-LD structured data, sitemap.xml, robots.txt
 - [x] **Analytics & Tracking** - Event tracking, conversion funnel, UTM tracking
+- [x] **AI Ad Generator** (`/ads`) - Omneky-style multi-platform ad creation
+- [x] **Visual Showcase** - Product mockups, AI-generated images throughout site
 - [x] AI Landing Page Generator
 - [x] Custom AI Agent Request system
 - [x] AI Agent Marketplace with preset agents
@@ -37,6 +39,7 @@ User requested an app that "instantly brings in revenue", which evolved into a s
 - [x] Sales Dashboard for lead management
 - [x] Admin/QA Dashboard with password protection
 - [x] Calendar availability for demo booking
+- [x] Email system ready (awaiting Gmail App Password)
 
 ### Mocked/Simulated Features
 - Email notifications (logged but not sent - awaiting user Gmail setup)

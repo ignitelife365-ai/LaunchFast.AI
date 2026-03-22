@@ -52,13 +52,13 @@ export default function HomePage() {
     }
   ];
 
-  // Pricing with both monthly and annual options
+  // Pricing with both monthly and annual options (20% off for annual)
   const pricing = {
     individuals: [
       {
         name: 'Personal',
         monthlyPrice: 9,
-        annualPrice: 90,
+        annualPrice: 86,  // 20% off = $9 * 12 * 0.8 = $86.40 rounded
         period: '/month',
         description: 'Perfect for personal productivity',
         icon: <Users className="w-5 h-5" />,
@@ -78,7 +78,7 @@ export default function HomePage() {
       {
         name: 'Creator',
         monthlyPrice: 29,
-        annualPrice: 290,
+        annualPrice: 278,  // 20% off = $29 * 12 * 0.8 = $278.40 rounded
         period: '/month',
         description: 'For content creators & freelancers',
         icon: <Palette className="w-5 h-5" />,
@@ -101,7 +101,7 @@ export default function HomePage() {
       {
         name: 'Starter',
         monthlyPrice: 49,
-        annualPrice: 490,
+        annualPrice: 470,  // 20% off = $49 * 12 * 0.8 = $470.40
         period: '/month',
         description: 'Small teams getting started',
         icon: <Briefcase className="w-5 h-5" />,
@@ -119,7 +119,7 @@ export default function HomePage() {
       {
         name: 'Professional',
         monthlyPrice: 299,
-        annualPrice: 2990,
+        annualPrice: 2870,  // 20% off = $299 * 12 * 0.8 = $2,870.40
         period: '/month',
         description: 'Growing businesses',
         icon: <Briefcase className="w-5 h-5" />,
@@ -137,7 +137,7 @@ export default function HomePage() {
       {
         name: 'Business',
         monthlyPrice: 999,
-        annualPrice: 9990,
+        annualPrice: 9590,  // 20% off = $999 * 12 * 0.8 = $9,590.40
         period: '/month',
         description: 'Scaling companies',
         icon: <Briefcase className="w-5 h-5" />,
@@ -155,7 +155,7 @@ export default function HomePage() {
       {
         name: 'Growth',
         monthlyPrice: 2499,
-        annualPrice: 24990,
+        annualPrice: 23990,  // 20% off = $2,499 * 12 * 0.8 = $23,990.40
         period: '/month',
         description: 'Large organizations',
         icon: <Briefcase className="w-5 h-5" />,
@@ -173,7 +173,7 @@ export default function HomePage() {
       {
         name: 'Enterprise',
         monthlyPrice: 7999,
-        annualPrice: 79990,
+        annualPrice: 76790,  // 20% off = $7,999 * 12 * 0.8 = $76,790.40
         period: '/month',
         description: 'Global enterprises',
         icon: <Briefcase className="w-5 h-5" />,
@@ -413,7 +413,7 @@ export default function HomePage() {
               </span>
               {isAnnual && (
                 <span className="ml-2 px-3 py-1 bg-green-100 text-green-700 text-xs font-bold rounded-full">
-                  Save up to 17%
+                  Save 20%
                 </span>
               )}
             </div>

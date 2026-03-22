@@ -312,19 +312,19 @@ PRICING_TIERS = {
 # Payment packages for one-time purchases
 PACKAGES = {
     "personal_monthly": {"amount": 9.0, "currency": "usd", "name": "Personal Plan", "type": "subscription", "tier": "personal"},
-    "personal_annual": {"amount": 90.0, "currency": "usd", "name": "Personal Plan (Annual)", "type": "subscription", "tier": "personal"},
+    "personal_annual": {"amount": 86.0, "currency": "usd", "name": "Personal Plan (Annual - Save 20%)", "type": "subscription", "tier": "personal"},
     "creator_monthly": {"amount": 29.0, "currency": "usd", "name": "Creator Plan", "type": "subscription", "tier": "creator"},
-    "creator_annual": {"amount": 290.0, "currency": "usd", "name": "Creator Plan (Annual)", "type": "subscription", "tier": "creator"},
+    "creator_annual": {"amount": 278.0, "currency": "usd", "name": "Creator Plan (Annual - Save 20%)", "type": "subscription", "tier": "creator"},
     "starter_monthly": {"amount": 49.0, "currency": "usd", "name": "Starter Plan", "type": "subscription", "tier": "starter"},
-    "starter_annual": {"amount": 490.0, "currency": "usd", "name": "Starter Plan (Annual)", "type": "subscription", "tier": "starter"},
+    "starter_annual": {"amount": 470.0, "currency": "usd", "name": "Starter Plan (Annual - Save 20%)", "type": "subscription", "tier": "starter"},
     "professional_monthly": {"amount": 299.0, "currency": "usd", "name": "Professional Plan", "type": "subscription", "tier": "professional"},
-    "professional_annual": {"amount": 2990.0, "currency": "usd", "name": "Professional Plan (Annual)", "type": "subscription", "tier": "professional"},
+    "professional_annual": {"amount": 2870.0, "currency": "usd", "name": "Professional Plan (Annual - Save 20%)", "type": "subscription", "tier": "professional"},
     "business_monthly": {"amount": 999.0, "currency": "usd", "name": "Business Plan", "type": "subscription", "tier": "business"},
-    "business_annual": {"amount": 9990.0, "currency": "usd", "name": "Business Plan (Annual)", "type": "subscription", "tier": "business"},
+    "business_annual": {"amount": 9590.0, "currency": "usd", "name": "Business Plan (Annual - Save 20%)", "type": "subscription", "tier": "business"},
     "growth_monthly": {"amount": 2499.0, "currency": "usd", "name": "Growth Plan", "type": "subscription", "tier": "growth"},
-    "growth_annual": {"amount": 24990.0, "currency": "usd", "name": "Growth Plan (Annual)", "type": "subscription", "tier": "growth"},
+    "growth_annual": {"amount": 23990.0, "currency": "usd", "name": "Growth Plan (Annual - Save 20%)", "type": "subscription", "tier": "growth"},
     "enterprise_monthly": {"amount": 7999.0, "currency": "usd", "name": "Enterprise Plan", "type": "subscription", "tier": "enterprise"},
-    "enterprise_annual": {"amount": 79990.0, "currency": "usd", "name": "Enterprise Plan (Annual)", "type": "subscription", "tier": "enterprise"},
+    "enterprise_annual": {"amount": 76790.0, "currency": "usd", "name": "Enterprise Plan (Annual - Save 20%)", "type": "subscription", "tier": "enterprise"},
     "custom_agent_basic": {"amount": 149.0, "currency": "usd", "name": "Custom AI Agent - Basic", "type": "one_time"},
     "custom_agent_advanced": {"amount": 299.0, "currency": "usd", "name": "Custom AI Agent - Advanced", "type": "one_time"},
     "custom_agent_enterprise": {"amount": 499.0, "currency": "usd", "name": "Custom AI Agent - Enterprise", "type": "one_time"},
@@ -1084,6 +1084,102 @@ async def get_checkout_status(session_id: str, user: dict = Depends(get_current_
         'amount': checkout_status.amount_total / 100,
         'currency': checkout_status.currency
     }
+
+# ============ AI AD GENERATOR ENDPOINTS ============
+
+@api_router.post("/ads/generate")
+async def generate_ads(request: dict, user: dict = Depends(get_current_user)):
+    """Generate AI-powered ad variations"""
+    try:
+        brand_name = request.get('brand_name', '')
+        product_service = request.get('product_service', '')
+        target_audience = request.get('target_audience', '')
+        unique_selling_points = request.get('unique_selling_points', '')
+        tone = request.get('tone', 'professional')
+        platform = request.get('platform', 'meta')
+        ad_type = request.get('ad_type', 'copy_only')
+        industry = request.get('industry', '')
+        call_to_action = request.get('call_to_action', 'Learn More')
+        num_variations = min(request.get('num_variations', 3), 10)
+        
+        platform_specs = {
+            'meta': 'Facebook/Instagram ads with 125 char primary text, 40 char headline',
+            'google': 'Google Ads with 30 char headlines, 90 char descriptions',
+            'tiktok': 'TikTok ads - casual, trendy, hook in first 2 seconds',
+            'youtube': 'YouTube ads - compelling hook, clear value prop',
+            'linkedin': 'LinkedIn ads - professional B2B tone'
+        }
+        
+        system_prompt = f"""You are an expert advertising copywriter who has created millions of dollars in successful campaigns. Generate {num_variations} ad variations.
+
+BRAND: {brand_name}
+PRODUCT/SERVICE: {product_service}
+TARGET AUDIENCE: {target_audience}
+UNIQUE SELLING POINTS: {unique_selling_points}
+INDUSTRY: {industry}
+TONE: {tone}
+PLATFORM: {platform} - {platform_specs.get(platform, '')}
+AD TYPE: {ad_type}
+CALL TO ACTION: {call_to_action}
+
+Generate {num_variations} unique ad variations. For each variation, provide:
+1. headline (compelling, attention-grabbing)
+2. body (persuasive copy that drives action)
+3. cta (call to action button text)
+4. visual_suggestion (brief description of recommended visual)
+
+Return as JSON array with keys: headline, body, cta, visual_suggestion
+
+Make each variation distinctly different - vary hooks, angles, and approaches. Focus on benefits, not features. Create urgency. Be specific with numbers when possible."""
+
+        chat = LlmChat(
+            api_key=EMERGENT_LLM_KEY,
+            session_id=f"ads_{user['id']}_{uuid.uuid4().hex[:8]}",
+            system_message=system_prompt
+        ).with_model("openai", "gpt-5.2")
+        
+        message = UserMessage(text=f"Generate {num_variations} high-converting ad variations now. Return only valid JSON array.")
+        response = await chat.send_message(message)
+        
+        # Parse the response
+        import json
+        try:
+            # Try to extract JSON from response
+            if '[' in response:
+                json_start = response.index('[')
+                json_end = response.rindex(']') + 1
+                json_str = response[json_start:json_end]
+                ads = json.loads(json_str)
+            else:
+                # Create structured response from text
+                ads = [{
+                    'headline': 'Generated Ad',
+                    'body': response,
+                    'cta': call_to_action,
+                    'visual_suggestion': 'Professional product image'
+                }]
+        except:
+            ads = [{
+                'headline': 'Generated Ad',
+                'body': response,
+                'cta': call_to_action,
+                'visual_suggestion': 'Professional product image'
+            }]
+        
+        # Log for analytics
+        await db.ad_generations.insert_one({
+            'id': str(uuid.uuid4()),
+            'user_id': user['id'],
+            'brand': brand_name,
+            'platform': platform,
+            'num_variations': num_variations,
+            'created_at': datetime.now(timezone.utc).isoformat()
+        })
+        
+        return {'ads': ads}
+    except Exception as e:
+        logging.error(f"Ad generation error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to generate ads")
 
 @api_router.post("/webhook/stripe")
 async def stripe_webhook(request: Request, stripe_signature: str = Header(None)):

@@ -19,7 +19,7 @@ const PLANS = {
       name: 'Personal',
       description: 'Perfect for students & personal productivity',
       monthlyPrice: 9,
-      annualPrice: 90,
+      annualPrice: 86,  // 20% off
       features: [
         '1 Personal AI Assistant',
         '1 Landing Page',
@@ -37,7 +37,7 @@ const PLANS = {
       name: 'Creator',
       description: 'For content creators & freelancers',
       monthlyPrice: 29,
-      annualPrice: 290,
+      annualPrice: 278,  // 20% off
       features: [
         '3 AI Assistants',
         '3 Landing Pages',
@@ -58,7 +58,7 @@ const PLANS = {
       name: 'Starter',
       description: 'Small teams getting started',
       monthlyPrice: 49,
-      annualPrice: 490,
+      annualPrice: 470,  // 20% off
       features: [
         '1 Custom AI Agent',
         '3 Landing Pages',
@@ -74,7 +74,7 @@ const PLANS = {
       name: 'Professional',
       description: 'Growing businesses',
       monthlyPrice: 299,
-      annualPrice: 2990,
+      annualPrice: 2870,  // 20% off
       features: [
         '3 Custom AI Agents',
         '10 Landing Pages',
@@ -90,7 +90,7 @@ const PLANS = {
       name: 'Business',
       description: 'Scaling companies',
       monthlyPrice: 999,
-      annualPrice: 9990,
+      annualPrice: 9590,  // 20% off
       features: [
         '10 Custom AI Agents',
         'Unlimited Pages',
@@ -106,7 +106,7 @@ const PLANS = {
       name: 'Growth',
       description: 'Large organizations',
       monthlyPrice: 2499,
-      annualPrice: 24990,
+      annualPrice: 23990,  // 20% off
       features: [
         '25 Custom AI Agents',
         'Multi-Agent Orchestration',
@@ -122,7 +122,7 @@ const PLANS = {
       name: 'Enterprise',
       description: 'Global enterprises',
       monthlyPrice: 7999,
-      annualPrice: 79990,
+      annualPrice: 76790,  // 20% off
       features: [
         'Unlimited AI Agents',
         'Full Platform API',
@@ -187,7 +187,7 @@ export default function CheckoutPage() {
   };
 
   const getSavings = () => {
-    return isAnnual ? '17%' : null;
+    return isAnnual ? '20%' : null;
   };
 
   return (

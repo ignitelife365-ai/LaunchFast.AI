@@ -770,7 +770,7 @@ async def enterprise_contact(contact_data: dict):
 async def send_sales_notification(contact):
     """Send email notification to sales team (simulated for now)"""
     # In production, integrate with SendGrid, AWS SES, or other email service
-    email_body = f"""
+    email_body = f'''
     NEW ENTERPRISE INQUIRY - PRIORITY: HIGH
     
     Company: {contact.get('company_name')}
@@ -800,7 +800,7 @@ async def send_sales_notification(contact):
     - Deployment: {contact.get('deployment_preference')}
     
     View full details: [Sales Dashboard Link]
-    \"\"\"
+    '''
     
     # Log email (in production, actually send it)
     logging.info(f"SALES EMAIL NOTIFICATION:\\n{email_body}")
@@ -808,19 +808,19 @@ async def send_sales_notification(contact):
     # Here you would call your email service:
     # await email_service.send(
     #     to='sales@launchfastai.com',
-    #     subject=f'New Enterprise Lead: {contact.get(\"company_name\")}',
+    #     subject=f'New Enterprise Lead: {contact.get("company_name)"}',
     #     body=email_body
     # )
 
-@api_router.get(\"/sales/contacts\")
+@api_router.get("/sales/contacts)"
 async def get_sales_contacts():
-    \"\"\"Get all enterprise contacts for sales dashboard\"\"\"
+    """Get all enterprise contacts for sales dashboard"""
     contacts = await db.enterprise_contacts.find({}, {'_id': 0}).sort('created_at', -1).to_list(1000)
     return {'contacts': contacts}
 
-@api_router.put(\"/sales/contacts/{contact_id}/status\")
+@api_router.put("/sales/contacts/{contact_id}/status)"
 async def update_contact_status(contact_id: str, request: dict):
-    \"\"\"Update contact status\"\"\"
+    """Update contact status"""
     new_status = request.get('status')
     
     await db.enterprise_contacts.update_one(
@@ -833,9 +833,9 @@ async def update_contact_status(contact_id: str, request: dict):
     
     return {'message': 'Status updated successfully'}
 
-@api_router.post(\"/sales/contacts/{contact_id}/notes\")
+@api_router.post("/sales/contacts/{contact_id}/notes)"
 async def add_contact_note(contact_id: str, request: dict):
-    \"\"\"Add note to contact\"\"\"
+    """Add note to contact"""
     note_text = request.get('note')
     
     note = {
@@ -850,9 +850,9 @@ async def add_contact_note(contact_id: str, request: dict):
     
     return {'message': 'Note added successfully'}
 
-@api_router.get(\"/calendar/availability\")
+@api_router.get("/calendar/availability)"
 async def get_calendar_availability():
-    \"\"\"Get available time slots for demo booking\"\"\"
+    """Get available time slots for demo booking"""
     # Generate next 7 days of availability
     from datetime import timedelta
     
@@ -878,9 +878,9 @@ async def get_calendar_availability():
     
     return {'availability': availability}
 
-@api_router.post(\"/calendar/book\")
+@api_router.post("/calendar/book)"
 async def book_demo(booking_data: dict):
-    \"\"\"Book a demo slot\"\"\"
+    """Book a demo slot"""
     booking_id = str(uuid.uuid4())
     booking = {
         'id': booking_id,
@@ -892,22 +892,22 @@ async def book_demo(booking_data: dict):
     await db.demo_bookings.insert_one(booking)
     
     # Send confirmation email (simulated)
-    logging.info(f\"Demo booked: {booking_data.get('contact_email')} on {booking_data.get('date')} at {booking_data.get('time')}\")
+    logging.info(f"Demo booked: {booking_data.get('contact_email')} on {booking_data.get('date')} at {booking_data.get('time')})"
     
     return {
         'message': 'Demo booked successfully',
         'booking_id': booking_id,
-        'confirmation': f\"Your demo is scheduled for {booking_data.get('date')} at {booking_data.get('time')} UTC\"
+        'confirmation': f"Your demo is scheduled for {booking_data.get('date')} at {booking_data.get('time')} UTC"
     }
 
-@api_router.post(\"/concierge/chat\")
+@api_router.post("/concierge/chat)"
 async def concierge_chat(request: dict, user: dict = Depends(get_current_user)):
     """Virtual concierge chat endpoint"""
     try:
         user_message = request.get('message', '')
         
         # System prompt for the concierge
-        system_prompt = \"\"\"You are a knowledgeable virtual concierge for LaunchFast AI, an enterprise AI agent platform. 
+        system_prompt = '''You are a knowledgeable virtual concierge for LaunchFast AI, an enterprise AI agent platform. 
 
 Key information:
 - Pricing: Starter ($49), Professional ($299), Business ($999), Growth ($2,499), Enterprise ($7,999), Enterprise Plus (custom)
@@ -919,21 +919,21 @@ Key information:
 - Partner program: 30% recurring commission
 
 Be helpful, professional, and guide users to the right solution. If they need enterprise features, encourage them to contact sales.
-\"\"\"
+'''
         
         chat = LlmChat(
             api_key=EMERGENT_LLM_KEY,
-            session_id=f\"concierge_{user['id']}\",
+            session_id=f"concierge_{user['id']}",
             system_message=system_prompt
-        ).with_model(\"openai\", \"gpt-5.2\")
+        ).with_model("openai", "gpt-5.2)"
         
         message = UserMessage(text=user_message)
         response = await chat.send_message(message)
         
         return {'response': response}
     except Exception as e:
-        logging.error(f\"Concierge chat error: {str(e)}\")
-        return {'response': 'I apologize, but I\\'m having trouble right now. Please contact our sales team for immediate assistance.'}
+        logging.error(f"Concierge chat error: {str(e)}")
+        return {'response': 'I apologize, but I am having trouble right now. Please contact our sales team for immediate assistance.'}
 
 @api_router.post("/partners/apply")
 async def apply_partner(partner_data: dict):

@@ -5,6 +5,7 @@ import SimulatorPage from '@/pages/SimulatorPage';
 import ROICalculatorPage from '@/pages/ROICalculatorPage';
 import CaseStudiesPage from '@/pages/CaseStudiesPage';
 import PartnerProgramPage from '@/pages/PartnerProgramPage';
+import EnterpriseContactPage from '@/pages/EnterpriseContactPage';
 import LoginPage from '@/pages/LoginPage';
 import RegisterPage from '@/pages/RegisterPage';
 import DashboardPage from '@/pages/DashboardPage';
@@ -27,6 +28,7 @@ function App() {
           <Route path="/roi-calculator" element={<ROICalculatorPage />} />
           <Route path="/case-studies" element={<CaseStudiesPage />} />
           <Route path="/partners" element={<PartnerProgramPage />} />
+          <Route path="/enterprise-contact" element={<EnterpriseContactPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />

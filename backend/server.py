@@ -739,6 +739,65 @@ async def stripe_webhook(request: Request, stripe_signature: str = Header(None))
         logging.error(f"Webhook error: {str(e)}")
         raise HTTPException(status_code=400, detail="Webhook processing failed")
 
+@api_router.post("/enterprise/contact")
+async def enterprise_contact(contact_data: dict):
+    """Enterprise contact form submission"""
+    contact_id = str(uuid.uuid4())
+    contact = {
+        'id': contact_id,
+        **contact_data,
+        'status': 'new',
+        'priority': 'high',
+        'created_at': datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.enterprise_contacts.insert_one(contact)
+    
+    # Here you would send email notification to sales team
+    # For now, just log it
+    logging.info(f"New enterprise contact: {contact_data.get('company_name')} - {contact_data.get('email')}")
+    
+    return {
+        'message': 'Enterprise inquiry submitted successfully',
+        'contact_id': contact_id,
+        'next_steps': 'Our enterprise team will contact you within 4 hours'
+    }
+
+@api_router.post("/concierge/chat")
+async def concierge_chat(request: dict, user: dict = Depends(get_current_user)):
+    """Virtual concierge chat endpoint"""
+    try:
+        user_message = request.get('message', '')
+        
+        # System prompt for the concierge
+        system_prompt = \"\"\"You are a knowledgeable virtual concierge for LaunchFast AI, an enterprise AI agent platform. 
+
+Key information:
+- Pricing: Starter ($49), Professional ($299), Business ($999), Growth ($2,499), Enterprise ($7,999), Enterprise Plus (custom)
+- We save 90%+ vs traditional $50k-$500k consulting
+- Support 12+ industries with tailored agents
+- Implementation: 2 days to 4 weeks depending on tier
+- Integrations: 100+ tools including Salesforce, QuickBooks, Zendesk
+- Features: Unlimited agents, API access, white-label, compliance (SOC2, GDPR, HIPAA)
+- Partner program: 30% recurring commission
+
+Be helpful, professional, and guide users to the right solution. If they need enterprise features, encourage them to contact sales.
+\"\"\"
+        
+        chat = LlmChat(
+            api_key=EMERGENT_LLM_KEY,
+            session_id=f\"concierge_{user['id']}\",
+            system_message=system_prompt
+        ).with_model(\"openai\", \"gpt-5.2\")
+        
+        message = UserMessage(text=user_message)
+        response = await chat.send_message(message)
+        
+        return {'response': response}
+    except Exception as e:
+        logging.error(f\"Concierge chat error: {str(e)}\")
+        return {'response': 'I apologize, but I\\'m having trouble right now. Please contact our sales team for immediate assistance.'}
+
 @api_router.post("/partners/apply")
 async def apply_partner(partner_data: dict):
     """Partner program application"""

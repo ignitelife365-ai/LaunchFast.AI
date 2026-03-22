@@ -250,18 +250,36 @@ export default function HomePage() {
                     </li>
                   ))}
                 </ul>
-                <Link to={user ? "/dashboard" : "/register"}>
-                  <Button
-                    data-testid={`pricing-cta-${index}`}
-                    className={`w-full rounded-full py-6 font-semibold transition-all active:scale-95 ${
-                      plan.popular
-                        ? 'bg-gradient-to-r from-accent to-accent-purple text-white hover:opacity-90 shadow-lg shadow-accent/25'
-                        : 'bg-white border border-slate-200 text-slate-900 hover:bg-slate-50 shadow-sm'
-                    }`}
-                  >
-                    {plan.cta}
-                  </Button>
-                </Link>
+                {plan.savings && (
+                  <p className="text-sm font-semibold text-green-600 mb-4">{plan.savings}</p>
+                )}
+                {plan.cta === 'Contact Sales' ? (
+                  <Link to="/enterprise-contact">
+                    <Button
+                      data-testid={`contact-sales-${index}`}
+                      className={`w-full rounded-full py-6 font-semibold transition-all active:scale-95 ${
+                        plan.popular
+                          ? 'bg-gradient-to-r from-accent to-accent-purple text-white hover:opacity-90 shadow-lg shadow-accent/25'
+                          : 'bg-primary text-primary-foreground hover:bg-primary-hover shadow-lg shadow-primary/20'
+                      }`}
+                    >
+                      {plan.cta}
+                    </Button>
+                  </Link>
+                ) : (
+                  <Link to={user ? "/dashboard" : "/register"}>
+                    <Button
+                      data-testid={`pricing-cta-${index}`}
+                      className={`w-full rounded-full py-6 font-semibold transition-all active:scale-95 ${
+                        plan.popular
+                          ? 'bg-gradient-to-r from-accent to-accent-purple text-white hover:opacity-90 shadow-lg shadow-accent/25'
+                          : 'bg-white border border-slate-200 text-slate-900 hover:bg-slate-50 shadow-sm'
+                      }`}
+                    >
+                      {plan.cta}
+                    </Button>
+                  </Link>
+                )}
               </motion.div>
             ))}
           </div>

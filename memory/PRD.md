@@ -40,7 +40,7 @@ User requested an app that "instantly brings in revenue", which evolved into a s
 - [x] Admin/QA Dashboard with password protection
 - [x] Calendar availability for demo booking
 - [x] Email system ready (awaiting Gmail App Password)
-- [x] **Social Media Video Ad** - 67-second premium promotional video with natural human-like "shimmer" voiceover, epic scenery (mountains, night city, urban), virtual agent demos, business transformation scenes, and elegant text overlays
+- [x] **Social Media Video Ad** - 71-second premium promotional video with natural human-like "shimmer" voiceover, 10 epic scenes (aurora borealis, mountains, waterfall, night city, virtual agent chat demo), business transformation, and elegant text overlays
 
 ### Mocked/Simulated Features
 - Email notifications (logged but not sent - awaiting user Gmail setup)

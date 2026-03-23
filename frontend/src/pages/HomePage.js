@@ -1,14 +1,35 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { Rocket, Zap, Sparkles, ArrowRight, Check, Star, Users, Briefcase, GraduationCap, Palette, Brain, BookOpen } from 'lucide-react';
+import { Rocket, Zap, Sparkles, ArrowRight, Check, Star, Users, Briefcase, GraduationCap, Palette, Brain, BookOpen, Volume2, VolumeX, Play, Pause } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 export default function HomePage() {
   const { user } = useAuth();
   const [isAnnual, setIsAnnual] = useState(false);
+  const [isMuted, setIsMuted] = useState(true);
+  const [isPlaying, setIsPlaying] = useState(true);
+  const videoRef = useRef(null);
+
+  const toggleMute = () => {
+    if (videoRef.current) {
+      videoRef.current.muted = !videoRef.current.muted;
+      setIsMuted(!isMuted);
+    }
+  };
+
+  const togglePlay = () => {
+    if (videoRef.current) {
+      if (isPlaying) {
+        videoRef.current.pause();
+      } else {
+        videoRef.current.play();
+      }
+      setIsPlaying(!isPlaying);
+    }
+  };
 
   const features = [
     {
@@ -269,8 +290,105 @@ export default function HomePage() {
         </div>
       </nav>
 
-      {/* Hero Section */}
-      <section className="py-16 md:py-24 overflow-hidden">
+      {/* Hero Video Section - First thing visitors see */}
+      <section className="relative bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 overflow-hidden">
+        {/* Video Hero */}
+        <div className="relative">
+          <video 
+            ref={videoRef}
+            data-testid="hero-video"
+            className="w-full h-[60vh] md:h-[70vh] object-cover opacity-80"
+            autoPlay 
+            muted 
+            loop 
+            playsInline
+            poster="/scene_mountain.mp4"
+          >
+            <source src="/final_ad_dramatic.mp4" type="video/mp4" />
+          </video>
+          
+          {/* Video Controls */}
+          <div className="absolute top-4 right-4 flex items-center gap-2 z-30">
+            <button 
+              onClick={togglePlay}
+              className="p-3 rounded-full bg-black/50 hover:bg-black/70 text-white transition-all backdrop-blur-sm"
+              data-testid="video-play-toggle"
+            >
+              {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
+            </button>
+            <button 
+              onClick={toggleMute}
+              className="p-3 rounded-full bg-black/50 hover:bg-black/70 text-white transition-all backdrop-blur-sm"
+              data-testid="video-sound-toggle"
+            >
+              {isMuted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
+            </button>
+          </div>
+          
+          {/* Overlay with CTA */}
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/50 to-transparent flex items-end">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 md:pb-20 w-full">
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 0.3 }}
+                className="text-center md:text-left"
+              >
+                <h1 className="text-4xl md:text-6xl lg:text-7xl font-heading font-bold tracking-tight leading-[1.1] text-white mb-4">
+                  Your AI Assistant
+                  <span className="block bg-gradient-to-r from-emerald-400 to-violet-400 bg-clip-text text-transparent">
+                    That Never Sleeps
+                  </span>
+                </h1>
+                <p className="text-lg md:text-xl text-slate-300 mb-8 max-w-2xl">
+                  24/7 customer service. Instant responses. Real conversations. 
+                  Your customers will never know the difference.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
+                  <Link to="/register">
+                    <Button data-testid="hero-cta-button" size="lg" className="rounded-full px-10 py-7 text-lg bg-gradient-to-r from-emerald-500 to-emerald-600 text-white hover:from-emerald-600 hover:to-emerald-700 shadow-2xl shadow-emerald-500/30 transition-all active:scale-95 font-bold">
+                      Start Free Today
+                      <ArrowRight className="ml-2 w-5 h-5" />
+                    </Button>
+                  </Link>
+                  <Link to="/simulator">
+                    <Button data-testid="hero-demo-button" size="lg" variant="outline" className="rounded-full px-10 py-7 text-lg border-white/30 text-white hover:bg-white/10 transition-all active:scale-95 font-medium backdrop-blur-sm">
+                      Try Live Demo
+                    </Button>
+                  </Link>
+                </div>
+              </motion.div>
+            </div>
+          </div>
+        </div>
+        
+        {/* Trust badges under video */}
+        <div className="bg-slate-900 py-6 border-t border-slate-800">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-wrap items-center justify-center gap-8 text-slate-400 text-sm">
+              <div className="flex items-center gap-2">
+                <Check className="w-5 h-5 text-emerald-500" />
+                <span>No credit card required</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Check className="w-5 h-5 text-emerald-500" />
+                <span>Setup in 2 minutes</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Check className="w-5 h-5 text-emerald-500" />
+                <span>Cancel anytime</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Star className="w-5 h-5 text-yellow-500" />
+                <span>4.9/5 from 2,000+ users</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Value Proposition Section */}
+      <section className="py-16 md:py-24 overflow-hidden bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <motion.div
@@ -282,15 +400,44 @@ export default function HomePage() {
                 <Star className="w-4 h-4" />
                 Save 90%+ vs Traditional AI Consulting
               </div>
-              <h1 className="text-4xl md:text-6xl font-heading font-bold tracking-tight leading-[1.1] text-primary mb-6">
-                Your Personal AI
+              <h2 className="text-3xl md:text-5xl font-heading font-bold tracking-tight leading-[1.1] text-primary mb-6">
+                Why Pay $10,000/month
                 <span className="block bg-gradient-to-r from-accent to-accent-purple bg-clip-text text-transparent">
-                  Starts at $9/month
+                  When You Can Pay $9?
                 </span>
-              </h1>
+              </h2>
               <p className="text-lg leading-relaxed text-slate-600 mb-8 max-w-xl">
-                From students to enterprises - get AI assistants that actually work. Content creation, research, productivity, or full business automation. No coding required.
+                Enterprise AI agencies charge $10,000-$50,000 monthly. We deliver the same results for a fraction of the cost. Same AI. Same quality. 99% less spend.
               </p>
+              <div className="space-y-4 mb-8">
+                <div className="flex items-start gap-3">
+                  <div className="w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <Check className="w-4 h-4 text-emerald-600" />
+                  </div>
+                  <div>
+                    <p className="font-semibold text-primary">AI that sounds human</p>
+                    <p className="text-sm text-slate-500">Your customers won't know the difference</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <div className="w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <Check className="w-4 h-4 text-emerald-600" />
+                  </div>
+                  <div>
+                    <p className="font-semibold text-primary">Works 24/7/365</p>
+                    <p className="text-sm text-slate-500">Never takes breaks, never calls in sick</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <div className="w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <Check className="w-4 h-4 text-emerald-600" />
+                  </div>
+                  <div>
+                    <p className="font-semibold text-primary">Ready in minutes, not months</p>
+                    <p className="text-sm text-slate-500">No developers, no consultants, no headaches</p>
+                  </div>
+                </div>
+              </div>
               <div className="flex flex-col sm:flex-row gap-4">
                 <Link to="/simulator">
                   <Button data-testid="hero-simulator-button" size="lg" className="rounded-full px-8 py-6 text-lg bg-gradient-to-r from-accent to-accent-purple text-white hover:opacity-90 shadow-lg shadow-accent/25 transition-all active:scale-95 font-bold">
@@ -315,19 +462,57 @@ export default function HomePage() {
               </div>
             </motion.div>
 
-            {/* Hero Image */}
+            {/* Value comparison */}
             <motion.div
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
               className="relative"
             >
-              <div className="relative z-10">
-                <img 
-                  src="https://static.prod-images.emergentagent.com/jobs/50f38844-8524-433b-96f3-2cf03c386e41/images/bf83c16848bc83ffe2808307197a73969ef334a6da5b6b27f0058d727c90dee7.png" 
-                  alt="LaunchFast AI Dashboard" 
-                  className="rounded-2xl shadow-2xl"
-                />
+              <div className="bg-slate-50 rounded-2xl p-8 border border-slate-200">
+                <h3 className="text-xl font-bold text-primary mb-6">Traditional AI Agency vs LaunchFast AI</h3>
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between py-3 border-b border-slate-200">
+                    <span className="text-slate-600">Monthly Cost</span>
+                    <div className="flex items-center gap-4">
+                      <span className="text-red-500 line-through">$15,000</span>
+                      <span className="text-emerald-600 font-bold text-lg">$9</span>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between py-3 border-b border-slate-200">
+                    <span className="text-slate-600">Setup Time</span>
+                    <div className="flex items-center gap-4">
+                      <span className="text-red-500 line-through">3-6 months</span>
+                      <span className="text-emerald-600 font-bold">2 minutes</span>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between py-3 border-b border-slate-200">
+                    <span className="text-slate-600">Technical Skills</span>
+                    <div className="flex items-center gap-4">
+                      <span className="text-red-500 line-through">Required</span>
+                      <span className="text-emerald-600 font-bold">None</span>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between py-3 border-b border-slate-200">
+                    <span className="text-slate-600">Long-term Contract</span>
+                    <div className="flex items-center gap-4">
+                      <span className="text-red-500 line-through">12 months</span>
+                      <span className="text-emerald-600 font-bold">Cancel anytime</span>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between py-3">
+                    <span className="text-slate-600">24/7 Availability</span>
+                    <div className="flex items-center gap-4">
+                      <span className="text-red-500 line-through">Extra cost</span>
+                      <span className="text-emerald-600 font-bold">Included</span>
+                    </div>
+                  </div>
+                </div>
+                <div className="mt-6 p-4 bg-emerald-50 rounded-xl border border-emerald-200">
+                  <p className="text-emerald-800 font-semibold text-center">
+                    You save <span className="text-2xl">$179,892</span> per year
+                  </p>
+                </div>
               </div>
               {/* Floating elements */}
               <div className="absolute -bottom-6 -left-6 bg-white rounded-xl shadow-lg p-4 z-20">
@@ -791,6 +976,64 @@ export default function HomePage() {
               </Button>
             </Link>
           </motion.div>
+        </div>
+      </section>
+
+      {/* Social Media Ad Downloads Section */}
+      <section className="py-16 bg-slate-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-heading font-bold text-primary mb-4">
+              Share Our Story
+            </h2>
+            <p className="text-slate-600 max-w-2xl mx-auto">
+              Download our promotional video in different formats for your social media campaigns
+            </p>
+          </div>
+          
+          <div className="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+            {/* Horizontal - YouTube/Website */}
+            <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-200 text-center">
+              <div className="w-16 h-10 bg-gradient-to-r from-red-500 to-red-600 rounded-lg mx-auto mb-4 flex items-center justify-center">
+                <span className="text-white text-xs font-bold">16:9</span>
+              </div>
+              <h3 className="font-semibold text-primary mb-2">Horizontal</h3>
+              <p className="text-sm text-slate-500 mb-4">YouTube, Website, LinkedIn</p>
+              <a href="/final_ad_dramatic.mp4" download="LaunchFastAI_Ad_Horizontal.mp4">
+                <Button variant="outline" className="w-full rounded-full" data-testid="download-horizontal">
+                  Download (12MB)
+                </Button>
+              </a>
+            </div>
+            
+            {/* Vertical - TikTok/Reels */}
+            <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-200 text-center">
+              <div className="w-10 h-16 bg-gradient-to-r from-pink-500 to-violet-500 rounded-lg mx-auto mb-4 flex items-center justify-center">
+                <span className="text-white text-xs font-bold">9:16</span>
+              </div>
+              <h3 className="font-semibold text-primary mb-2">Vertical</h3>
+              <p className="text-sm text-slate-500 mb-4">TikTok, Reels, Stories</p>
+              <a href="/final_ad_vertical.mp4" download="LaunchFastAI_Ad_Vertical.mp4">
+                <Button variant="outline" className="w-full rounded-full" data-testid="download-vertical">
+                  Download (11MB)
+                </Button>
+              </a>
+            </div>
+            
+            {/* Square - Instagram/Facebook */}
+            <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-200 text-center">
+              <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-lg mx-auto mb-4 flex items-center justify-center">
+                <span className="text-white text-xs font-bold">1:1</span>
+              </div>
+              <h3 className="font-semibold text-primary mb-2">Square</h3>
+              <p className="text-sm text-slate-500 mb-4">Instagram, Facebook Feed</p>
+              <a href="/final_ad_square.mp4" download="LaunchFastAI_Ad_Square.mp4">
+                <Button variant="outline" className="w-full rounded-full" data-testid="download-square">
+                  Download (14MB)
+                </Button>
+              </a>
+            </div>
+          </div>
         </div>
       </section>
 

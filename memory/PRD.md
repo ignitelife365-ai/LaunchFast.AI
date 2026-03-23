@@ -41,6 +41,9 @@ User requested an app that "instantly brings in revenue", which evolved into a s
 - [x] Calendar availability for demo booking
 - [x] Email system ready (awaiting Gmail App Password)
 - [x] **Social Media Video Ad** - 71-second premium promotional video with natural human-like "shimmer" voiceover, 10 epic scenes (aurora borealis, mountains, waterfall, night city, virtual agent chat demo), business transformation, and elegant text overlays
+- [x] **Video Hero Landing Page** - Homepage features video as first thing visitors see with play/pause/sound controls
+- [x] **Value Proposition Section** - Clear comparison showing $179,892/year savings vs traditional AI agencies
+- [x] **Social Media Ad Downloads** - Three video formats available (Horizontal 16:9, Vertical 9:16, Square 1:1)
 
 ### Mocked/Simulated Features
 - Email notifications (logged but not sent - awaiting user Gmail setup)

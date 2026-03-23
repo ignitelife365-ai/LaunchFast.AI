@@ -297,14 +297,16 @@ export default function HomePage() {
           <video 
             ref={videoRef}
             data-testid="hero-video"
-            className="w-full h-[60vh] md:h-[70vh] object-cover opacity-80"
+            className="w-full h-[60vh] md:h-[70vh] object-cover opacity-90"
             autoPlay 
             muted 
             loop 
             playsInline
-            poster="/scene_mountain.mp4"
+            poster="/video_poster.jpg"
+            onCanPlay={(e) => e.target.play()}
           >
             <source src="/final_ad_dramatic.mp4" type="video/mp4" />
+            Your browser does not support the video tag.
           </video>
           
           {/* Video Controls */}

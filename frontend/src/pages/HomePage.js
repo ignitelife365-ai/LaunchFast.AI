@@ -401,13 +401,13 @@ export default function HomePage() {
                 Save 90%+ vs Traditional AI Consulting
               </div>
               <h2 className="text-3xl md:text-5xl font-heading font-bold tracking-tight leading-[1.1] text-primary mb-6">
-                Why Pay $10,000/month
+                Why Pay Enterprise Prices
                 <span className="block bg-gradient-to-r from-accent to-accent-purple bg-clip-text text-transparent">
-                  When You Can Pay $9?
+                  For Simple AI Solutions?
                 </span>
               </h2>
               <p className="text-lg leading-relaxed text-slate-600 mb-8 max-w-xl">
-                Enterprise AI agencies charge $10,000-$50,000 monthly. We deliver the same results for a fraction of the cost. Same AI. Same quality. 99% less spend.
+                Enterprise AI agencies charge tens of thousands monthly. We deliver the same results for a fraction of the cost. Same AI. Same quality. Save thousands every month.
               </p>
               <div className="space-y-4 mb-8">
                 <div className="flex items-start gap-3">
@@ -475,15 +475,15 @@ export default function HomePage() {
                   <div className="flex items-center justify-between py-3 border-b border-slate-200">
                     <span className="text-slate-600">Monthly Cost</span>
                     <div className="flex items-center gap-4">
-                      <span className="text-red-500 line-through">$15,000</span>
-                      <span className="text-emerald-600 font-bold text-lg">$9</span>
+                      <span className="text-red-500 line-through">$10,000+</span>
+                      <span className="text-emerald-600 font-bold text-lg">Up to 99% less</span>
                     </div>
                   </div>
                   <div className="flex items-center justify-between py-3 border-b border-slate-200">
                     <span className="text-slate-600">Setup Time</span>
                     <div className="flex items-center gap-4">
                       <span className="text-red-500 line-through">3-6 months</span>
-                      <span className="text-emerald-600 font-bold">2 minutes</span>
+                      <span className="text-emerald-600 font-bold">Minutes</span>
                     </div>
                   </div>
                   <div className="flex items-center justify-between py-3 border-b border-slate-200">
@@ -510,7 +510,7 @@ export default function HomePage() {
                 </div>
                 <div className="mt-6 p-4 bg-emerald-50 rounded-xl border border-emerald-200">
                   <p className="text-emerald-800 font-semibold text-center">
-                    You save <span className="text-2xl">$179,892</span> per year
+                    Save <span className="text-2xl">thousands</span> every year
                   </p>
                 </div>
               </div>

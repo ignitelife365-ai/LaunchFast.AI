@@ -40,6 +40,7 @@ User requested an app that "instantly brings in revenue", which evolved into a s
 - [x] Admin/QA Dashboard with password protection
 - [x] Calendar availability for demo booking
 - [x] Email system ready (awaiting Gmail App Password)
+- [x] **Social Media Video Ad** - 15-second cinematic promotional video with narration, text overlays, and branding
 
 ### Mocked/Simulated Features
 - Email notifications (logged but not sent - awaiting user Gmail setup)

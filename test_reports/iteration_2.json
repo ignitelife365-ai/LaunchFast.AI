@@ -85,6 +85,6 @@
   
   "test_credentials": {
     "admin_password": "launchfast2024",
-    "api_url": "https://sales-ai-deploy.preview.emergentagent.com"
+    "api_url": "https://launch-fast-ai.preview.emergentagent.com"
   }
 }

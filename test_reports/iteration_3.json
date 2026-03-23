@@ -82,7 +82,7 @@
   
   "test_credentials": {
     "admin_password": "launchfast2024",
-    "api_url": "https://sales-ai-deploy.preview.emergentagent.com",
+    "api_url": "https://launch-fast-ai.preview.emergentagent.com",
     "test_user_created": "chattest3812@example.com / TestPassword123!"
   },
   

@@ -1763,6 +1763,18 @@ async def health():
 # Include the router in the main app
 app.include_router(api_router)
 
+# Import and include new routers
+from routers.assistant import router as assistant_router, set_database as set_assistant_db
+from routers.design_studio import router as design_router, set_database as set_design_db
+
+# Set database for new routers
+set_assistant_db(db)
+set_design_db(db)
+
+# Include new routers
+app.include_router(assistant_router)
+app.include_router(design_router)
+
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,

@@ -13,6 +13,8 @@ import CreatorsPage from '@/pages/CreatorsPage';
 import DeployPage from '@/pages/DeployPage';
 import CheckoutPage from '@/pages/CheckoutPage';
 import AdGeneratorPage from '@/pages/AdGeneratorPage';
+import AssistantPage from '@/pages/AssistantPage';
+import DesignStudioPage from '@/pages/DesignStudioPage';
 import LoginPage from '@/pages/LoginPage';
 import RegisterPage from '@/pages/RegisterPage';
 import DashboardPage from '@/pages/DashboardPage';
@@ -42,6 +44,8 @@ function App() {
           <Route path="/deploy" element={<DeployPage />} />
           <Route path="/checkout" element={<CheckoutPage />} />
           <Route path="/ads" element={<AdGeneratorPage />} />
+          <Route path="/assistant" element={<AssistantPage />} />
+          <Route path="/design-studio" element={<DesignStudioPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />

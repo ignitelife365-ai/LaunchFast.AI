@@ -3,14 +3,15 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { Rocket, Zap, Sparkles, ArrowRight, Check, Star, Users, Briefcase, GraduationCap, Palette, Brain, BookOpen, Volume2, VolumeX, Play, Pause } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { Rocket, Zap, Sparkles, ArrowRight, Check, Star, Users, Briefcase, GraduationCap, Palette, Brain, BookOpen, Volume2, VolumeX, Play, Pause, User, Building2, Dumbbell, BookOpenCheck, Wallet, Video, Clock } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 export default function HomePage() {
   const { user } = useAuth();
   const [isAnnual, setIsAnnual] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const [isPlaying, setIsPlaying] = useState(true);
+  const [userType, setUserType] = useState(null); // null, 'individual', or 'business'
   const videoRef = useRef(null);
 
   const toggleMute = () => {
@@ -31,6 +32,86 @@ export default function HomePage() {
     }
   };
 
+  // Individual use cases
+  const individualUseCases = [
+    {
+      icon: <Dumbbell className="w-8 h-8" />,
+      title: 'Fitness Coach',
+      description: 'Your personal AI trainer for workouts, nutrition, and fitness goals',
+      color: 'from-orange-500 to-red-500'
+    },
+    {
+      icon: <BookOpenCheck className="w-8 h-8" />,
+      title: 'Study Assistant',
+      description: 'Research help, essay writing, exam prep, and learning companion',
+      color: 'from-blue-500 to-cyan-500'
+    },
+    {
+      icon: <Wallet className="w-8 h-8" />,
+      title: 'Finance Manager',
+      description: 'Budget tracking, investment insights, and financial planning',
+      color: 'from-green-500 to-emerald-500'
+    },
+    {
+      icon: <Video className="w-8 h-8" />,
+      title: 'Content Creator',
+      description: 'Ideas, scripts, scheduling, and growth strategies for creators',
+      color: 'from-pink-500 to-purple-500'
+    },
+    {
+      icon: <Clock className="w-8 h-8" />,
+      title: 'Productivity',
+      description: 'Reminders, task management, and personal organization',
+      color: 'from-violet-500 to-indigo-500'
+    },
+    {
+      icon: <Brain className="w-8 h-8" />,
+      title: 'Life Assistant',
+      description: 'Your Jarvis for everything - questions, planning, and daily help',
+      color: 'from-amber-500 to-orange-500'
+    }
+  ];
+
+  // Business use cases
+  const businessUseCases = [
+    {
+      icon: <Users className="w-8 h-8" />,
+      title: 'Customer Service',
+      description: '24/7 AI agents that handle support, bookings, and inquiries',
+      color: 'from-blue-500 to-indigo-500'
+    },
+    {
+      icon: <Rocket className="w-8 h-8" />,
+      title: 'Sales Automation',
+      description: 'Lead qualification, follow-ups, and pipeline management',
+      color: 'from-green-500 to-teal-500'
+    },
+    {
+      icon: <Palette className="w-8 h-8" />,
+      title: 'Marketing AI',
+      description: 'Ad creation, campaign management, and content generation',
+      color: 'from-pink-500 to-rose-500'
+    },
+    {
+      icon: <Sparkles className="w-8 h-8" />,
+      title: 'Design Studio',
+      description: 'AI-powered graphics, branding, and marketing materials',
+      color: 'from-purple-500 to-violet-500'
+    },
+    {
+      icon: <Briefcase className="w-8 h-8" />,
+      title: 'Operations',
+      description: 'Workflow automation, reporting, and team productivity',
+      color: 'from-amber-500 to-orange-500'
+    },
+    {
+      icon: <Zap className="w-8 h-8" />,
+      title: 'Enterprise Solutions',
+      description: 'Custom AI deployments for large-scale business needs',
+      color: 'from-slate-600 to-slate-800'
+    }
+  ];
+
   const features = [
     {
       icon: <Zap className="w-6 h-6" />,
@@ -46,30 +127,6 @@ export default function HomePage() {
       icon: <Rocket className="w-6 h-6" />,
       title: 'Instant Deployment',
       description: 'Launch your business online in minutes, start accepting payments immediately'
-    }
-  ];
-
-  // Individual-focused use cases
-  const individualUseCases = [
-    {
-      icon: <Palette className="w-5 h-5" />,
-      title: 'Content Creators',
-      description: 'Automate content ideas, scripts, captions, and engagement'
-    },
-    {
-      icon: <GraduationCap className="w-5 h-5" />,
-      title: 'Students & Researchers',
-      description: 'Research assistant, study notes, paper summaries, citations'
-    },
-    {
-      icon: <Brain className="w-5 h-5" />,
-      title: 'Personal Productivity',
-      description: 'Task planning, email drafts, scheduling, life organization'
-    },
-    {
-      icon: <BookOpen className="w-5 h-5" />,
-      title: 'Learning & Development',
-      description: 'Language learning, skill coaching, personalized tutoring'
     }
   ];
 
@@ -388,6 +445,167 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* User Type Selector - Individual or Business */}
+      <section className="py-12 bg-slate-50 border-y border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-8">
+            <h2 className="text-2xl md:text-3xl font-heading font-bold text-primary mb-3">
+              How will you use LaunchFast AI?
+            </h2>
+            <p className="text-slate-600">Select to see features tailored for you</p>
+          </div>
+          
+          <div className="flex flex-col sm:flex-row gap-4 justify-center max-w-2xl mx-auto">
+            <button
+              onClick={() => setUserType('individual')}
+              data-testid="select-individual"
+              className={`flex-1 p-6 rounded-2xl border-2 transition-all ${
+                userType === 'individual'
+                  ? 'border-violet-500 bg-violet-50 shadow-lg shadow-violet-500/20'
+                  : 'border-slate-200 bg-white hover:border-violet-300 hover:shadow-md'
+              }`}
+            >
+              <div className={`w-14 h-14 rounded-xl mx-auto mb-4 flex items-center justify-center ${
+                userType === 'individual' ? 'bg-violet-500 text-white' : 'bg-slate-100 text-slate-600'
+              }`}>
+                <User className="w-7 h-7" />
+              </div>
+              <h3 className="font-bold text-lg text-primary mb-1">Individual</h3>
+              <p className="text-sm text-slate-500">Personal AI assistant for productivity, fitness, finance, learning & more</p>
+            </button>
+            
+            <button
+              onClick={() => setUserType('business')}
+              data-testid="select-business"
+              className={`flex-1 p-6 rounded-2xl border-2 transition-all ${
+                userType === 'business'
+                  ? 'border-emerald-500 bg-emerald-50 shadow-lg shadow-emerald-500/20'
+                  : 'border-slate-200 bg-white hover:border-emerald-300 hover:shadow-md'
+              }`}
+            >
+              <div className={`w-14 h-14 rounded-xl mx-auto mb-4 flex items-center justify-center ${
+                userType === 'business' ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-600'
+              }`}>
+                <Building2 className="w-7 h-7" />
+              </div>
+              <h3 className="font-bold text-lg text-primary mb-1">Business</h3>
+              <p className="text-sm text-slate-500">AI agents for customer service, sales, marketing & operations</p>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Dynamic Content Based on User Type */}
+      <AnimatePresence mode="wait">
+        {userType === 'individual' && (
+          <motion.section
+            key="individual"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.4 }}
+            className="py-16 bg-gradient-to-b from-violet-50 to-white"
+          >
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="text-center mb-12">
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-violet-100 text-violet-700 font-medium text-sm mb-4">
+                  <User className="w-4 h-4" />
+                  For Individuals & Creators
+                </div>
+                <h2 className="text-3xl md:text-4xl font-heading font-bold text-primary mb-4">
+                  Your Personal Jarvis
+                </h2>
+                <p className="text-lg text-slate-600 max-w-2xl mx-auto">
+                  An AI assistant that knows you, helps you, and grows with you. Available on web, mobile, and desktop.
+                </p>
+              </div>
+              
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {individualUseCases.map((useCase, index) => (
+                  <motion.div
+                    key={useCase.title}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.1 }}
+                    className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:shadow-lg hover:border-violet-200 transition-all group"
+                  >
+                    <div className={`w-14 h-14 rounded-xl bg-gradient-to-br ${useCase.color} text-white flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
+                      {useCase.icon}
+                    </div>
+                    <h3 className="font-bold text-lg text-primary mb-2">{useCase.title}</h3>
+                    <p className="text-slate-600 text-sm">{useCase.description}</p>
+                  </motion.div>
+                ))}
+              </div>
+              
+              <div className="text-center mt-10">
+                <Link to="/register">
+                  <Button size="lg" className="rounded-full px-8 py-6 text-lg bg-gradient-to-r from-violet-500 to-purple-600 text-white hover:opacity-90 shadow-lg shadow-violet-500/25" data-testid="individual-cta">
+                    Get Your Personal AI
+                    <ArrowRight className="ml-2 w-5 h-5" />
+                  </Button>
+                </Link>
+                <p className="text-sm text-slate-500 mt-3">Free trial • No credit card required</p>
+              </div>
+            </div>
+          </motion.section>
+        )}
+
+        {userType === 'business' && (
+          <motion.section
+            key="business"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.4 }}
+            className="py-16 bg-gradient-to-b from-emerald-50 to-white"
+          >
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="text-center mb-12">
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-100 text-emerald-700 font-medium text-sm mb-4">
+                  <Building2 className="w-4 h-4" />
+                  For Businesses
+                </div>
+                <h2 className="text-3xl md:text-4xl font-heading font-bold text-primary mb-4">
+                  AI-Powered Business Growth
+                </h2>
+                <p className="text-lg text-slate-600 max-w-2xl mx-auto">
+                  Deploy intelligent agents that work 24/7 to serve customers, close deals, and scale your operations.
+                </p>
+              </div>
+              
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {businessUseCases.map((useCase, index) => (
+                  <motion.div
+                    key={useCase.title}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.1 }}
+                    className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:shadow-lg hover:border-emerald-200 transition-all group"
+                  >
+                    <div className={`w-14 h-14 rounded-xl bg-gradient-to-br ${useCase.color} text-white flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
+                      {useCase.icon}
+                    </div>
+                    <h3 className="font-bold text-lg text-primary mb-2">{useCase.title}</h3>
+                    <p className="text-slate-600 text-sm">{useCase.description}</p>
+                  </motion.div>
+                ))}
+              </div>
+              
+              <div className="text-center mt-10">
+                <Link to="/enterprise">
+                  <Button size="lg" className="rounded-full px-8 py-6 text-lg bg-gradient-to-r from-emerald-500 to-teal-600 text-white hover:opacity-90 shadow-lg shadow-emerald-500/25" data-testid="business-cta">
+                    Talk to Sales
+                    <ArrowRight className="ml-2 w-5 h-5" />
+                  </Button>
+                </Link>
+                <p className="text-sm text-slate-500 mt-3">Custom pricing • Enterprise support • SLA included</p>
+              </div>
+            </div>
+          </motion.section>
+        )}
+      </AnimatePresence>
 
       {/* Value Proposition Section */}
       <section className="py-16 md:py-24 overflow-hidden bg-white">
